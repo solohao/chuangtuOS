@@ -1,0 +1,41 @@
+{
+  "id": "session_1756805379842_3crzf4wgf",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hi",
+      "messageId": "1756805408554_4dqr1gyx1_user",
+      "id": "1756805408554_4dqr1gyx1_user",
+      "type": "user",
+      "timestamp": "2025-09-02T09:30:08.554Z"
+    },
+    {
+      "role": "assistant",
+      "content": "你好！很高兴见到你。我是一名创业引导教练，专门帮助创业者梳理他们的想法、验证市场并制定执行计划。\n\n我们刚刚开始交流，所以我想了解一下：你目前是否有一个创业想法，或者已经在创业的某个阶段了？可以简单分享一下你的情况吗？",
+      "messageId": "1756805411483_ng4e93ci9_final",
+      "id": "1756805411483_ng4e93ci9_final",
+      "type": "ai",
+      "timestamp": "2025-09-02T09:30:11.483Z"
+    },
+    {
+      "role": "user",
+      "content": "我想开发一款创业Agent，帮助独立开发者创业",
+      "messageId": "1756805428618_of8oh00q1_user",
+      "id": "1756805428618_of8oh00q1_user",
+      "type": "user",
+      "timestamp": "2025-09-02T09:30:28.618Z"
+    },
+    {
+      "role": "assistant",
+      "content": "听起来是个很有意思的想法！开发一款专门帮助独立开发者创业的Agent确实能解决很多人的痛点。\n\n为了更好地理解你的想法，你能先简单描述一下，你设想的这款创业Agent具体会帮助独立开发者解决哪些问题呢？比如，是帮助他们找到创业点子，还是提供技术指导，或者是市场推广方面的支持？",
+      "messageId": "1756805431278_z07vwvvn8_final",
+      "id": "1756805431278_z07vwvvn8_final",
+      "type": "ai",
+      "timestamp": "2025-09-02T09:30:31.278Z"
+    }
+  ],
+  "lastUpdated": "2025-09-02T17:31:24.779049",
+  "agentId": "entrepreneurship_guidance_v2",
+  "mode": "orchestrated",
+  "sessionId": "session_1756805379842_3crzf4wgf"
+}

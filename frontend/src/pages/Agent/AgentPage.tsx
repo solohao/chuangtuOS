@@ -3,7 +3,7 @@ import { Bot, Terminal } from 'lucide-react';
 import ProjectSidebar from './components/ProjectSidebar';
 import StartupDashboard from './components/StartupDashboard';
 import AIAssistant from './components/AIAssistant';
-import AgentWorkspace from './AgentWorkspace';
+import AgentWorkspaceEntry from './AgentWorkspaceEntry';
 import ResizablePanel from '../../components/common/ResizablePanel';
 
 interface Project {
@@ -22,12 +22,12 @@ interface Project {
 const AgentPage: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [useNewLayout, setUseNewLayout] = useState(true); // 控制是否使用新布局
-  
+
   // 默认使用新布局，直接返回AgentWorkspace
   if (useNewLayout) {
     return (
       <div style={{ height: '100%' }}>
-        <AgentWorkspace projectId={selectedProject?.id} />
+        <AgentWorkspaceEntry />
       </div>
     );
   }
@@ -36,8 +36,8 @@ const AgentPage: React.FC = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'team' | 'tasks' | 'analytics'>('overview');
   const [showTerminal, setShowTerminal] = useState(false);
-  
-  const handleSelectProject = (project: Project) => {
+
+  const handleSelectProject = (project: Project | null) => {
     setSelectedProject(project);
   };
 
@@ -81,11 +81,10 @@ const AgentPage: React.FC = () => {
                       <button
                         key={tab}
                         onClick={() => setActiveTab(tab)}
-                        className={`px-3 py-1 text-sm rounded transition-colors ${
-                          activeTab === tab 
-                            ? 'bg-blue-100 text-blue-700' 
-                            : 'hover:bg-gray-100 text-gray-600'
-                        }`}
+                        className={`px-3 py-1 text-sm rounded transition-colors ${activeTab === tab
+                          ? 'bg-blue-100 text-blue-700'
+                          : 'hover:bg-gray-100 text-gray-600'
+                          }`}
                       >
                         {tab === 'overview' && '概述'}
                         {tab === 'team' && '团队'}
@@ -95,7 +94,7 @@ const AgentPage: React.FC = () => {
                     ))}
                   </div>
                 </div>
-                
+
                 <button
                   onClick={() => setShowTerminal(!showTerminal)}
                   className="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded flex items-center"
@@ -109,7 +108,7 @@ const AgentPage: React.FC = () => {
                 <div className="flex items-center space-x-4">
                   <span className="font-medium text-gray-400">多智能体系统 - 请选择项目</span>
                 </div>
-                
+
                 <button
                   onClick={() => setShowTerminal(!showTerminal)}
                   className="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded flex items-center"

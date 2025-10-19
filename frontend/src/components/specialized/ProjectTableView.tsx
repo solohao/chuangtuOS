@@ -18,7 +18,7 @@ import {
   getFundingStageName,
   getProjectStatusName 
 } from '../../data/mockProjects';
-import { PROJECT_TYPE_COLORS } from '../../config/amap.config';
+import { PROJECT_TYPE_COLORS } from '../../config/map.config';
 
 interface ProjectTableViewProps {
   projects: Project[];

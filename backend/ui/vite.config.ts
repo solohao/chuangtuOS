@@ -1,18 +1,19 @@
+/// <reference types="vite/client" />
+
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
 import tailwindcss from '@tailwindcss/vite';
 
-const serverBaseUrl = 'http://127.0.0.1:8080';
+const serverBaseUrl = process.env.API_BASE_URL || process.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
-export default defineConfig((mode) => ({
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss()
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
+      '@': '/src',
       crypto: 'crypto-browserify',
     },
   },
@@ -30,7 +31,7 @@ export default defineConfig((mode) => ({
   },
   define: {
     // 一定要序列化，否则打包时会报错
-    SERVICE_BASE_URL: JSON.stringify(mode.mode === 'development' ? '' : serverBaseUrl),
+    SERVICE_BASE_URL: JSON.stringify(mode === 'development' ? '' : serverBaseUrl),
   },
   build: {
     outDir: 'dist',

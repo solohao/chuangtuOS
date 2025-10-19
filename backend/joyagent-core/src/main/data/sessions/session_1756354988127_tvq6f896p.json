@@ -1,0 +1,25 @@
+{
+  "id": "session_1756354988127_tvq6f896p",
+  "messages": [
+    {
+      "id": "msg_0",
+      "role": "user",
+      "content": "分析创业可行性",
+      "timestamp": "2025-08-28T12:23:29.741459"
+    },
+    {
+      "id": "msg_1",
+      "role": "user",
+      "content": "分析创业可行性",
+      "timestamp": "2025-08-28T12:23:29.747323"
+    },
+    {
+      "id": "msg_2",
+      "role": "assistant",
+      "content": "很高兴能帮助你分析创业可行性！为了给你提供有针对性的建议，我需要先了解一些基本情况。\n\n你目前是有一个具体的创业想法，还是正在考虑几个不同的方向呢？可以简单分享一下你想创业的领域或具体想法吗？",
+      "timestamp": "2025-08-28T12:23:35.058129"
+    }
+  ],
+  "lastUpdated": "2025-08-28T12:23:35.058129",
+  "agentId": "entrepreneurship_guidance_v2"
+}

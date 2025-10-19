@@ -1,0 +1,41 @@
+{
+  "id": "session_1756997975968_3vdy758we",
+  "messages": [
+    {
+      "role": "user",
+      "content": "你好",
+      "messageId": "1756997986629_7zs7svau5_user",
+      "id": "1756997986629_7zs7svau5_user",
+      "type": "user",
+      "timestamp": "2025-09-04T14:59:46.629Z"
+    },
+    {
+      "role": "assistant",
+      "content": "你好！很高兴认识你。我是一名创业引导教练，专注于帮助创业者把想法变成现实。\n\n现在我们刚开始交流，我想了解一下你的情况。你是否已经有了一个创业想法，或者还在探索阶段？可以简单分享一下你现在最关心的问题是什么吗？",
+      "messageId": "1756998000817_mtbdqzj74_final",
+      "id": "1756998000817_mtbdqzj74_final",
+      "type": "ai",
+      "timestamp": "2025-09-04T15:00:00.817Z"
+    },
+    {
+      "role": "user",
+      "content": "我想开发一款智能垃圾桶",
+      "messageId": "1756998017137_wipg6zxxc_user",
+      "id": "1756998017137_wipg6zxxc_user",
+      "type": "user",
+      "timestamp": "2025-09-04T15:00:17.137Z"
+    },
+    {
+      "role": "assistant",
+      "content": "听起来很有趣！智能垃圾桶是个很有潜力的方向。能和我分享一下更多细节吗？比如，你心目中的这款智能垃圾桶主要解决什么问题，或者它有什么特别的功能呢？",
+      "messageId": "1756998034149_6mu1yiwzs_final",
+      "id": "1756998034149_6mu1yiwzs_final",
+      "type": "ai",
+      "timestamp": "2025-09-04T15:00:34.149Z"
+    }
+  ],
+  "lastUpdated": "2025-09-04T23:01:22.267716",
+  "agentId": "entrepreneurship_guidance_v2",
+  "mode": "orchestrated",
+  "sessionId": "session_1756997975968_3vdy758we"
+}

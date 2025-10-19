@@ -1,0 +1,1 @@
+import{j as t}from"./ui-MMEuukkG.js";import"./vendor-BdeVZlrH.js";const r=()=>t.jsxs("div",{className:"container mx-auto p-4",children:[t.jsx("h1",{className:"text-2xl font-bold mb-4",children:"编辑资料"}),t.jsx("p",{children:"编辑资料功能开发中..."})]});export{r as default};

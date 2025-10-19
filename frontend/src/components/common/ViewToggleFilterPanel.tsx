@@ -12,6 +12,8 @@ interface ViewToggleFilterPanelProps {
   onFilterChange: (filterType: string, value: string) => void;
   onRefresh: () => void;
   onLocateMe: () => void;
+  isLocating?: boolean;
+  isUserCentered?: boolean;
 }
 
 const ViewToggleFilterPanel: React.FC<ViewToggleFilterPanelProps> = ({
@@ -21,11 +23,13 @@ const ViewToggleFilterPanel: React.FC<ViewToggleFilterPanelProps> = ({
   onFilterChange,
   onRefresh,
   onLocateMe,
+  isLocating = false,
+  isUserCentered = false,
 }) => {
   const [showFilterPanel, setShowFilterPanel] = useState(false);
 
   return (
-    <div className="absolute top-4 right-4 z-10">
+    <div className="absolute top-4 right-4 z-[1000]">
       <div className="flex flex-col gap-2">
         {/* 主控制面板 */}
         <div className="flex items-center gap-2 bg-white/90 backdrop-blur-sm p-2 rounded-lg shadow-lg">
@@ -81,11 +85,26 @@ const ViewToggleFilterPanel: React.FC<ViewToggleFilterPanelProps> = ({
           {viewMode === 'map' && (
             <button
               onClick={onLocateMe}
-              className="px-3 py-1.5 flex items-center rounded-md bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
-              aria-label="我的位置"
+              disabled={isLocating}
+              className={`px-3 py-1.5 flex items-center rounded-md border transition-colors ${
+                isLocating 
+                  ? 'bg-blue-50 text-blue-600 border-blue-200 cursor-not-allowed opacity-75' 
+                  : isUserCentered
+                  ? 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100'
+                  : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'
+              }`}
+              aria-label={isLocating ? "正在定位..." : isUserCentered ? "已定位到我的位置" : "我的位置"}
             >
-              <MapPin className="w-4 h-4 mr-1.5" />
-              <span className="text-sm font-medium">我的位置</span>
+              {isLocating ? (
+                <svg className="w-4 h-4 mr-1.5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              ) : (
+                <MapPin className={`w-4 h-4 mr-1.5 ${isUserCentered ? 'text-blue-600' : ''}`} />
+              )}
+              <span className="text-sm font-medium">
+                {isLocating ? "定位中..." : isUserCentered ? "我的位置" : "我的位置"}
+              </span>
             </button>
           )}
 

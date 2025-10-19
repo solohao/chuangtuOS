@@ -1,0 +1,250 @@
+
+            <!DOCTYPE html>
+            <html lang="zh-CN">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>创业项目评分报告</title>
+                <!-- 引入Bootstrap CSS -->
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+                <!-- 引入本地ECharts库 -->
+                <script src="/js/echarts.min.js"></script>
+                <style>
+                    .report-container {
+                        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+                        line-height: 1.6;
+                        color: #333;
+                        max-width: 100%;
+                        margin: 0 auto;
+                        padding: 0;
+                    }
+                    .report-section {
+                        margin-bottom: 2rem;
+                        min-height: 100px;
+                    }
+                    .report-header {
+                        background: linear-gradient(135deg, #3b82f6, #1e40af);
+                        color: white;
+                        padding: 2rem;
+                        border-radius: 0.5rem;
+                        margin-bottom: 2rem;
+                        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                    }
+                    .chart-container {
+                        height: 400px;
+                        width: 100%;
+                        margin: 1.5rem 0;
+                        background-color: #f9fafb;
+                        border-radius: 0.5rem;
+                        padding: 1rem;
+                        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 1.5rem 0;
+                    }
+                    th, td {
+                        padding: 0.75rem;
+                        border: 1px solid #e5e7eb;
+                    }
+                    th {
+                        background-color: #f3f4f6;
+                    }
+                    .score-badge {
+                        display: inline-block;
+                        padding: 0.25rem 0.75rem;
+                        border-radius: 9999px;
+                        font-weight: 600;
+                        text-align: center;
+                        min-width: 3rem;
+                    }
+                    .score-high {
+                        background-color: #d1fae5;
+                        color: #065f46;
+                    }
+                    .score-medium {
+                        background-color: #fef3c7;
+                        color: #92400e;
+                    }
+                    .score-low {
+                        background-color: #fee2e2;
+                        color: #b91c1c;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="container report-container">
+                    <div class="report-header">
+                        <h1>创业项目评分报告</h1>
+                        <p>生成时间：正在分析中...</p>
+                    </div>
+                    <div class="report-content">
+                        <!-- 图表占位区域 -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3>四层假设评分雷达图</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="radar-chart" class="chart-container"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3>各维度评分详情</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="bar-chart" class="chart-container"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 报告内容占位符 -->
+                        <div id="report-content-placeholder">
+                            <div class="loading-indicator">正在生成报告内容，请稍候...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 基础图表初始化脚本 -->
+                <script>
+                    // 确保ECharts已加载（带本地脚本动态注入）
+                    function ensureEChartsLoaded(callback, attempts) {
+                        attempts = attempts || 0;
+                        if (typeof echarts !== 'undefined') {
+                            try { callback(); } catch (e) { console.error(e); }
+                            return;
+                        }
+                        // 动态注入本地脚本（只注入一次）
+                        if (!document.querySelector('script[data-echarts]')) {
+                            var s = document.createElement('script');
+                            s.src = '/js/echarts.min.js';
+                            s.setAttribute('data-echarts','1');
+                            s.onload = function(){ try { callback(); } catch(e){ console.error(e);} };
+                            document.head.appendChild(s);
+                        }
+                        if (attempts < 100) {
+                            setTimeout(function(){ ensureEChartsLoaded(callback, attempts+1); }, 100);
+                        }
+                    }
+                    
+                    // 初始化示例图表
+                    function initializeCharts() {
+                        console.log('初始化图表...');
+                        try {
+                            // 初始化雷达图
+                            if (document.getElementById('radar-chart')) {
+                                var radarChart = echarts.init(document.getElementById('radar-chart'));
+                                var radarOption = {
+                                    title: {
+                                        text: '四层假设评分雷达图',
+                                        textStyle: {
+                                            fontSize: 16
+                                        }
+                                    },
+                                    tooltip: {},
+                                    legend: {
+                                        data: ['评分']
+                                    },
+                                    radar: {
+                                        indicator: [
+                                            { name: '需求假设', max: 10 },
+                                            { name: '市场假设', max: 10 },
+                                            { name: '商业假设', max: 10 },
+                                            { name: '执行假设', max: 10 }
+                                        ]
+                                    },
+                                    series: [{
+                                        name: '评分详情',
+                                        type: 'radar',
+                                        data: [
+                                            {
+                                                value: [7.5, 6.8, 8.2, 7.0], // 示例评分
+                                                name: '评分',
+                                                areaStyle: {
+                                                    color: 'rgba(59, 130, 246, 0.3)'
+                                                },
+                                                lineStyle: {
+                                                    color: 'rgba(59, 130, 246, 0.8)'
+                                                }
+                                            }
+                                        ]
+                                    }]
+                                };
+                                radarChart.setOption(radarOption);
+                                console.log('雷达图初始化成功');
+                            }
+                            
+                            // 初始化柱状图
+                            if (document.getElementById('bar-chart')) {
+                                var barChart = echarts.init(document.getElementById('bar-chart'));
+                                var barOption = {
+                                    title: {
+                                        text: '各维度评分详情',
+                                        textStyle: {
+                                            fontSize: 16
+                                        }
+                                    },
+                                    tooltip: {},
+                                    legend: {
+                                        data: ['评分']
+                                    },
+                                    xAxis: {
+                                        data: ['需求假设', '市场假设', '商业假设', '执行假设']
+                                    },
+                                    yAxis: {
+                                        max: 10
+                                    },
+                                    series: [{
+                                        name: '评分',
+                                        type: 'bar',
+                                        data: [7.5, 6.8, 8.2, 7.0], // 示例评分
+                                        itemStyle: {
+                                            color: function(params) {
+                                                // 根据分数设置不同的颜色
+                                                var value = params.value;
+                                                if (value >= 8) return '#10b981'; // 高分绿色
+                                                if (value >= 6) return '#f59e0b'; // 中分黄色
+                                                return '#ef4444'; // 低分红色
+                                            }
+                                        },
+                                        label: {
+                                            show: true,
+                                            position: 'top',
+                                            formatter: '{c}'
+                                        }
+                                    }]
+                                };
+                                barChart.setOption(barOption);
+                                console.log('柱状图初始化成功');
+                            }
+                            
+                            // 处理窗口大小变化
+                            window.addEventListener('resize', function() {
+                                if (radarChart) radarChart.resize();
+                                if (barChart) barChart.resize();
+                            });
+                        } catch (e) {
+                            console.error('图表初始化失败:', e);
+                        }
+                    }
+                    
+                    // 等待页面加载完成
+                    document.addEventListener('DOMContentLoaded', function() {
+                        ensureEChartsLoaded(initializeCharts);
+                    });
+                    
+                    // 备用初始化 - 如果DOMContentLoaded已经触发
+                    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                        setTimeout(function() {
+                            ensureEChartsLoaded(initializeCharts);
+                        }, 1000);
+                    }
+                </script>
+            </body>
+            </html>
+            

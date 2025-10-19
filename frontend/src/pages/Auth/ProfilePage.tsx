@@ -115,7 +115,7 @@ const ProfilePage: React.FC = () => {
 
   const handleAddSkill = () => {
     if (newSkill && user.skills && !user.skills.includes(newSkill)) {
-      setUser(prevUser => ({
+      setUser((prevUser: any) => ({
         ...prevUser,
         skills: [...(prevUser.skills || []), newSkill],
       }));
@@ -125,9 +125,9 @@ const ProfilePage: React.FC = () => {
   };
 
   const handleRemoveSkill = (skillToRemove: string) => {
-    setUser(prevUser => ({
+    setUser((prevUser: any) => ({
       ...prevUser,
-      skills: prevUser.skills ? prevUser.skills.filter(skill => skill !== skillToRemove) : [],
+      skills: prevUser.skills ? prevUser.skills.filter((skill: string) => skill !== skillToRemove) : [],
     }));
   };
 
@@ -311,7 +311,7 @@ const ProfilePage: React.FC = () => {
                     <h3 className="text-lg font-semibold text-gray-800 mb-4">技能标签</h3>
                     <div className="flex flex-wrap items-center gap-3">
                       <AnimatePresence>
-                        {user.skills && user.skills.map(skill => (
+                        {user.skills && user.skills.map((skill: string) => (
                           <motion.div
                             key={skill}
                             variants={skillTagVariants}
@@ -334,11 +334,11 @@ const ProfilePage: React.FC = () => {
                           <input
                             type="text"
                             value={newSkill}
-                            onChange={(e) => setNewSkill(e.target.value)}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewSkill(e.target.value)}
                             className="input input-sm"
                             placeholder="输入技能"
                             autoFocus
-                            onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()}
+                            onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && handleAddSkill()}
                           />
                           <button onClick={handleAddSkill} className="btn btn-primary btn-sm">添加</button>
                           <button onClick={() => setIsAddingSkill(false)} className="btn btn-ghost btn-sm">取消</button>

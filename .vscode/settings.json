@@ -1,0 +1,14 @@
+{
+    "typescript.autoClosingTags": false,
+    "python.interpreter.path": "D:\\miniconda3\\python.exe",
+    "python.analysis.extraPaths": [
+        "./backend/joyagent-core/src/main/python",
+        "./backend"
+    ],
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.autoSearchPaths": true,
+    "python.analysis.typeCheckingMode": "basic",
+    "pylance.analysis.autoImportCompletions": true,
+    "python.defaultInterpreterPath": "D:\\miniconda3\\python.exe",
+    "git.ignoreLimitWarning": true
+}

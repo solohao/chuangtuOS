@@ -1,0 +1,25 @@
+{
+  "id": "session_1756784414118_f6a3v67c3",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hi",
+      "messageId": "1756784560733_1o2ew6fbx_user",
+      "id": "1756784560733_1o2ew6fbx_user",
+      "type": "user",
+      "timestamp": "2025-09-02T03:42:40.733Z"
+    },
+    {
+      "role": "assistant",
+      "content": "你好！我是一位专业的创业项目评估专家，专门对创业项目进行四层假设分析和评分。\n\n为了对你的创业项目进行全面评估，我需要了解以下信息：\n- 项目的基本情况（解决了什么问题，目标用户是谁）\n- 产品或服务的具体描述\n- 市场定位和竞争情况\n- 商业模式和盈利方式\n- 团队构成和当前进展\n\n请分享你的创业项目信息，我将为你提供专业的四层假设分析（需求假设、市场假设、商业假设和执行假设），每层都会有具体评分和改进建议。",
+      "messageId": "1756784563535_qj4u9vg7y_final",
+      "id": "1756784563535_qj4u9vg7y_final",
+      "type": "ai",
+      "timestamp": "2025-09-02T03:42:43.535Z"
+    }
+  ],
+  "lastUpdated": "2025-09-02T11:43:23.427044",
+  "agentId": "entrepreneurship_guidance_v2",
+  "mode": "orchestrated",
+  "sessionId": "session_1756784414118_f6a3v67c3"
+}

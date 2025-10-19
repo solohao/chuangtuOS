@@ -30,7 +30,7 @@ class LangGraphAgent(BaseAgent, StreamingAgentMixin, ABC):
     # ==================== 抽象方法 ====================
     
     @abstractmethod
-    def extract_parameters_from_state(self, state: ConversationState) -> Dict[str, Any]:
+    async def extract_parameters_from_state(self, state: ConversationState) -> Dict[str, Any]:
         """从对话状态中提取智能体执行所需的参数"""
         pass
     
@@ -54,7 +54,7 @@ class LangGraphAgent(BaseAgent, StreamingAgentMixin, ABC):
         
         try:
             # 从状态中提取参数
-            parameters = self.extract_parameters_from_state(state)
+            parameters = await self.extract_parameters_from_state(state)
             
             # 根据是否流式执行选择不同的执行方式
             if state.get("is_streaming", False):

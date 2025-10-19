@@ -121,7 +121,7 @@ const SkillsTab: React.FC = () => {
         </div>
         <motion.div layout className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <AnimatePresence>
-            {skills.map((service) => (
+            {skills.map((service: any) => (
               <SkillCard key={service.id} skill={{
                 ...service,
                 pricePerHour: service.pricePerDay / 8, // 假设一天8小时

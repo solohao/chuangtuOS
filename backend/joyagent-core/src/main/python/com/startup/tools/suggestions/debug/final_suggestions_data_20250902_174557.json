@@ -1,0 +1,50 @@
+{
+  "projectAnalysis": {
+    "stage": {
+      "currentStage": "unknown",
+      "stageProgress": 0,
+      "completedTasks": [],
+      "upcomingTasks": [],
+      "blockers": []
+    },
+    "strengths": [],
+    "weaknesses": [],
+    "opportunities": [],
+    "threats": [],
+    "mainChallenges": [],
+    "currentFocus": ""
+  },
+  "suggestions": {
+    "immediate": [],
+    "shortTerm": [],
+    "longTerm": []
+  },
+  "roadmap": {
+    "currentPhase": "",
+    "nextPhase": "",
+    "milestones": [],
+    "criticalPath": [],
+    "estimatedTimeline": ""
+  },
+  "resources": {
+    "tools": [],
+    "learning": [],
+    "networking": []
+  },
+  "risks": {
+    "high": [],
+    "medium": [],
+    "low": []
+  },
+  "successMetrics": {
+    "shortTerm": [],
+    "longTerm": []
+  },
+  "metadata": {
+    "generatedAt": "2025-09-02T17:45:57.402563",
+    "version": "1.0",
+    "sessionId": "session_1756806193045_dgmajsf32",
+    "confidenceScore": 75,
+    "dataQuality": "medium"
+  }
+}

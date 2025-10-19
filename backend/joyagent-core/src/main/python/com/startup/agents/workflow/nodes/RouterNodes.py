@@ -23,7 +23,10 @@ class RouterNodes:
             "swot_analysis": "SWOT分析", 
             "business_canvas": "商业模式画布",
             "policy_matching": "政策匹配",
-            "incubator_recommendation": "孵化器推荐"
+            "incubator_recommendation": "孵化器推荐",
+            "entrepreneurship_guidance": "创业引导",
+            "scoring_analysis": "评分分析",
+            "dual_agent_collaboration": "双智能体协作"
         }
         
         # 智能体依赖关系
@@ -114,6 +117,16 @@ class RouterNodes:
         if not state["user_intent"] or not state["requested_agents"]:
             return "intent_analysis"
         
+        # 检查是否需要双智能体协作
+        collaboration_decision = self._should_use_collaboration(state)
+        if collaboration_decision["use_collaboration"]:
+            if collaboration_decision["mode"] == "dual_agent":
+                return "dual_agent_collaboration"
+            elif collaboration_decision["mode"] == "guidance_only":
+                return "entrepreneurship_guidance"
+            elif collaboration_decision["mode"] == "scoring_only":
+                return "scoring_analysis"
+        
         # 获取下一个智能体
         next_agent = state.get("next_agent")
         
@@ -126,6 +139,16 @@ class RouterNodes:
     def agent_condition(self, state: ConversationState) -> str:
         """智能体执行后的条件判断"""
         
+        current_agent = state.get("current_agent", "")
+        
+        # 如果是双智能体协作相关的节点，直接结束
+        if current_agent in ["entrepreneurship_guidance_agent", "scoring_agent", "dual_agent_collaboration", "collaboration_coordinator"]:
+            return "END"
+        
+        # 如果处于协作模式，检查协作状态
+        if state.get("active_collaboration", False):
+            return self._collaboration_agent_condition(state)
+        
         # 检查是否还有未完成的智能体
         remaining_agents = set(state["requested_agents"]) - set(state["completed_agents"])
         
@@ -133,6 +156,156 @@ class RouterNodes:
             return "workflow_router"  # 继续路由到下一个智能体
         else:
             return "END"  # 所有智能体都已完成
+    
+    def _should_use_collaboration(self, state: ConversationState) -> Dict[str, Any]:
+        """判断是否需要使用双智能体协作"""
+        user_intent = state.get("user_intent", "").lower()
+        user_query = state.get("user_query", "").lower()
+        requested_agents = state.get("requested_agents", [])
+        
+        # 检查是否明确要求创业指导或评分分析
+        guidance_keywords = ["创业指导", "假设验证", "创业分析", "创业建议", "创业咨询"]
+        scoring_keywords = ["评分", "评估", "风险", "预警", "打分", "分析评价"]
+        
+        has_guidance_intent = any(keyword in user_intent or keyword in user_query for keyword in guidance_keywords)
+        has_scoring_intent = any(keyword in user_intent or keyword in user_query for keyword in scoring_keywords)
+        
+        # 检查请求的智能体列表
+        has_guidance_agent = "entrepreneurship_guidance" in requested_agents
+        has_scoring_agent = "scoring_analysis" in requested_agents
+        has_dual_collaboration = "dual_agent_collaboration" in requested_agents
+        
+        # 评估项目复杂度
+        project_complexity = self._assess_project_complexity(state)
+        
+        # 决策逻辑
+        if has_dual_collaboration or (has_guidance_agent and has_scoring_agent):
+            return {
+                "use_collaboration": True,
+                "mode": "dual_agent",
+                "reason": "explicit_dual_agent_request"
+            }
+        
+        elif has_guidance_intent and has_scoring_intent:
+            return {
+                "use_collaboration": True,
+                "mode": "dual_agent",
+                "reason": "both_intents_detected"
+            }
+        
+        elif has_guidance_agent or has_guidance_intent:
+            if project_complexity > 0.7:
+                return {
+                    "use_collaboration": True,
+                    "mode": "dual_agent",
+                    "reason": "complex_project_needs_scoring"
+                }
+            else:
+                return {
+                    "use_collaboration": True,
+                    "mode": "guidance_only",
+                    "reason": "guidance_focused"
+                }
+        
+        elif has_scoring_agent or has_scoring_intent:
+            return {
+                "use_collaboration": True,
+                "mode": "scoring_only",
+                "reason": "scoring_focused"
+            }
+        
+        elif project_complexity > 0.8:
+            return {
+                "use_collaboration": True,
+                "mode": "dual_agent",
+                "reason": "high_complexity_project"
+            }
+        
+        return {
+            "use_collaboration": False,
+            "mode": "sequential",
+            "reason": "standard_workflow_sufficient"
+        }
+    
+    def _assess_project_complexity(self, state: ConversationState) -> float:
+        """评估项目复杂度"""
+        user_query = state.get("user_query", "")
+        project_description = state.get("project_description", "")
+        
+        complexity_score = 0.0
+        
+        # 基于文本长度
+        text_length = len(user_query) + len(project_description)
+        if text_length > 500:
+            complexity_score += 0.3
+        elif text_length > 200:
+            complexity_score += 0.2
+        
+        # 基于关键词
+        complex_keywords = [
+            "技术", "算法", "平台", "生态", "商业模式", "融资", "团队",
+            "市场", "竞争", "用户", "产品", "服务", "创新", "战略"
+        ]
+        
+        keyword_count = sum(1 for keyword in complex_keywords 
+                          if keyword in user_query or keyword in project_description)
+        complexity_score += min(keyword_count * 0.1, 0.5)
+        
+        # 基于多个概念的提及
+        concepts = ["需求", "市场", "商业", "技术", "团队", "资金", "风险"]
+        concept_count = sum(1 for concept in concepts 
+                          if concept in user_query or concept in project_description)
+        
+        if concept_count >= 4:
+            complexity_score += 0.3
+        elif concept_count >= 2:
+            complexity_score += 0.2
+        
+        return min(complexity_score, 1.0)
+    
+    def _collaboration_agent_condition(self, state: ConversationState) -> str:
+        """协作模式下的智能体条件判断"""
+        current_agent = state.get("current_agent", "")
+        collaboration_mode = state.get("collaboration_mode", "sequential")
+        
+        # 检查协作信号
+        unprocessed_signals = state.get("collaboration_signals", [])
+        has_unprocessed = any(not signal.get("processed", False) for signal in unprocessed_signals)
+        
+        if has_unprocessed:
+            return "collaboration_coordinator"
+        
+        # 根据当前智能体和协作模式决定下一步
+        if current_agent == "entrepreneurship_guidance":
+            scoring_state = state.get("scoring_state", {})
+            if scoring_state.get("display_readiness", False):
+                return "collaboration_coordinator"
+            elif collaboration_mode == "parallel":
+                return "END"  # 并行模式下各自完成
+            else:
+                return "scoring_analysis"  # 顺序模式下继续评分
+        
+        elif current_agent == "scoring_analysis":
+            if collaboration_mode == "interactive":
+                return "collaboration_coordinator"
+            else:
+                return "END"
+        
+        elif current_agent == "dual_agent_collaboration":
+            return "collaboration_coordinator"
+        
+        elif current_agent == "collaboration_coordinator":
+            # 检查是否需要继续协作
+            guidance_state = state.get("guidance_state", {})
+            scoring_state = state.get("scoring_state", {})
+            
+            if (guidance_state.get("status") == "completed" and 
+                scoring_state.get("status") == "completed"):
+                return "END"
+            else:
+                return "workflow_router"
+        
+        return "END"
     
     async def _analyze_user_intent(self, user_query: str) -> Dict[str, Any]:
         """使用LLM分析用户意图"""
@@ -145,6 +318,9 @@ class RouterNodes:
 3. business_canvas - 商业模式画布：设计商业模式的九大要素
 4. policy_matching - 政策匹配：匹配相关的创业政策和补贴
 5. incubator_recommendation - 孵化器推荐：推荐合适的孵化器和加速器
+6. entrepreneurship_guidance - 创业引导：基于假设验证的创业指导
+7. scoring_analysis - 评分分析：假设验证状态追踪和风险预警
+8. dual_agent_collaboration - 双智能体协作：创业引导和评分分析的协作模式
 
 请分析用户意图并返回JSON格式的结果：
 {
@@ -241,6 +417,24 @@ class RouterNodes:
                 "project_type": "创业项目"
             }
         
+        # 双智能体协作关键词
+        if any(keyword in query_lower for keyword in ["创业引导", "假设验证", "风险评估", "评分", "协作"]):
+            return {
+                "intent": "创业引导和评分分析需求",
+                "agents": ["dual_agent_collaboration"],
+                "project_description": user_query,
+                "project_type": "创业项目"
+            }
+        
+        # 如果用户要求全面分析，使用双智能体协作
+        if any(keyword in query_lower for keyword in ["全面", "完整", "深度", "系统"]):
+            return {
+                "intent": "全面创业分析需求",
+                "agents": ["dual_agent_collaboration"],
+                "project_description": user_query,
+                "project_type": "创业项目"
+            }
+        
         # 默认返回需求分析
         return {
             "intent": "项目需求分析",
@@ -272,3 +466,47 @@ class RouterNodes:
         # 如果所有剩余智能体都有未满足的依赖，返回第一个
         # 这种情况通常不应该发生，但作为安全措施
         return remaining_agents[0]
+    
+    def _collaboration_agent_condition(self, state: ConversationState) -> str:
+        """协作模式下的智能体条件判断"""
+        current_agent = state.get("current_agent", "")
+        collaboration_mode = state.get("collaboration_mode", "sequential")
+        
+        # 检查协作信号
+        unprocessed_signals = state.get("collaboration_signals", [])
+        has_unprocessed = any(not signal.get("processed", False) for signal in unprocessed_signals)
+        
+        if has_unprocessed:
+            return "collaboration_coordinator"
+        
+        # 根据当前智能体和协作模式决定下一步
+        if current_agent == "entrepreneurship_guidance":
+            scoring_state = state.get("scoring_state", {})
+            if scoring_state.get("display_readiness", False):
+                return "collaboration_coordinator"
+            elif collaboration_mode == "parallel":
+                return "END"  # 并行模式下各自完成
+            else:
+                return "scoring_analysis"  # 顺序模式下继续评分
+        
+        elif current_agent == "scoring_analysis":
+            if collaboration_mode == "interactive":
+                return "collaboration_coordinator"
+            else:
+                return "END"
+        
+        elif current_agent == "dual_agent_collaboration":
+            return "collaboration_coordinator"
+        
+        elif current_agent == "collaboration_coordinator":
+            # 检查是否需要继续协作
+            guidance_state = state.get("guidance_state", {})
+            scoring_state = state.get("scoring_state", {})
+            
+            if (guidance_state.get("status") == "completed" and 
+                scoring_state.get("status") == "completed"):
+                return "END"
+            else:
+                return "workflow_router"
+        
+        return "END"

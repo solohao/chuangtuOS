@@ -1,0 +1,122 @@
+{
+  "projectAnalysis": {
+    "stage": {
+      "currentStage": "unknown",
+      "stageProgress": 0,
+      "completedTasks": [],
+      "upcomingTasks": [],
+      "blockers": ["缺乏项目信息"]
+    },
+    "strengths": [],
+    "weaknesses": ["信息不足，无法评估"],
+    "opportunities": [],
+    "threats": [],
+    "mainChallenges": ["缺乏项目基本信息"],
+    "currentFocus": "项目信息收集"
+  },
+  "suggestions": {
+    "immediate": [
+      {
+        "id": "project_info_collection",
+        "title": "收集项目基本信息",
+        "description": "明确项目概念、目标市场、团队构成和资源状况",
+        "category": "项目规划",
+        "priority": "high",
+        "impact": "high",
+        "effort": "medium",
+        "timeline": "1周内",
+        "actionItems": ["明确项目概念", "确定目标市场", "评估团队能力", "梳理可用资源"],
+        "expectedOutcome": "建立项目基本框架，为后续分析提供基础",
+        "successMetrics": ["完成项目文档初稿", "明确产品定位"],
+        "resources": {
+          "tools": ["商业画布", "思维导图工具"],
+          "links": [],
+          "contacts": []
+        }
+      }
+    ],
+    "shortTerm": [],
+    "longTerm": []
+  },
+  "roadmap": {
+    "currentPhase": "信息收集阶段",
+    "nextPhase": "项目规划阶段",
+    "milestones": [
+      {
+        "id": "project_definition",
+        "title": "项目定义完成",
+        "description": "完成项目基本信息的收集和整理",
+        "targetDate": "2024-01-15",
+        "status": "pending",
+        "dependencies": [],
+        "deliverables": ["项目概述文档", "初步商业计划"]
+      }
+    ],
+    "criticalPath": ["信息收集", "项目定义", "市场分析", "产品规划"],
+    "estimatedTimeline": "待项目信息明确后确定"
+  },
+  "resources": {
+    "tools": [
+      {
+        "name": "商业画布",
+        "category": "规划工具",
+        "description": "帮助梳理商业模式和核心要素",
+        "url": "",
+        "cost": "free"
+      },
+      {
+        "name": "思维导图工具",
+        "category": "规划工具",
+        "description": "帮助整理项目思路和结构",
+        "url": "",
+        "cost": "freemium"
+      }
+    ],
+    "learning": [
+      {
+        "title": "创业基础指南",
+        "type": "article",
+        "description": "了解创业项目规划的基本框架和方法",
+        "difficulty": "beginner"
+      }
+    ],
+    "networking": [
+      {
+        "type": "创业社群",
+        "description": "加入创业者社群获取经验分享",
+        "suggestions": ["参加创业活动", "寻找创业导师"]
+      }
+    ]
+  },
+  "risks": {
+    "high": [
+      {
+        "title": "信息不足导致决策失误",
+        "description": "缺乏足够的项目信息可能导致方向错误",
+        "probability": 80,
+        "impact": 90,
+        "mitigation": ["尽快收集项目基本信息", "咨询专业顾问"]
+      }
+    ],
+    "medium": [],
+    "low": []
+  },
+  "successMetrics": {
+    "shortTerm": [
+      {
+        "metric": "项目信息收集完成度",
+        "target": "100%",
+        "timeframe": "1周内",
+        "measurement": "关键信息项的完成比例"
+      }
+    ],
+    "longTerm": [
+      {
+        "metric": "项目规划完成",
+        "target": "完整商业计划",
+        "timeframe": "1个月内",
+        "measurement": "商业计划文档质量"
+      }
+    ]
+  }
+}

@@ -124,17 +124,17 @@ class GenieConfig:
     def get_code_interpreter_url(self) -> str:
         """获取代码解释器URL"""
         autoagent = self.get_autoagent_config()
-        return autoagent.get('code_interpreter_url', 'http://127.0.0.1:1601')
+        return autoagent.get('code_interpreter_url', 'http://localhost:1601')
     
     def get_deep_search_url(self) -> str:
         """获取深度搜索URL"""
         autoagent = self.get_autoagent_config()
-        return autoagent.get('deep_search_url', 'http://127.0.0.1:1601')
+        return autoagent.get('deep_search_url', 'http://localhost:1601')
     
     def get_mcp_client_url(self) -> str:
         """获取MCP客户端URL"""
         autoagent = self.get_autoagent_config()
-        return autoagent.get('mcp_client_url', 'http://127.0.0.1:8188')
+        return autoagent.get('mcp_client_url', 'http://localhost:8188')
     
     def get_mcp_server_url_arr(self) -> List[str]:
         """获取MCP服务器URL数组"""

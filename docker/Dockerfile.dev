@@ -1,0 +1,67 @@
+# 开发环境Dockerfile - 支持热重载 + 网络优化
+# 使用最基础的Python镜像（最高兼容性）
+FROM python:3.11
+
+# 设置环境变量
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONPATH=/app
+
+# 网络优化环境变量
+ENV UV_TIMEOUT=300
+ENV UV_RETRIES=3
+ENV PIP_DEFAULT_TIMEOUT=300
+
+WORKDIR /app
+
+# 替换APT源为阿里云镜像 - 网络优化
+RUN rm -f /etc/apt/sources.list.d/debian.sources && \
+    echo 'deb https://mirrors.aliyun.com/debian/ bookworm main contrib non-free non-free-firmware' > /etc/apt/sources.list && \
+    echo 'deb https://mirrors.aliyun.com/debian-security bookworm-security main contrib non-free non-free-firmware' >> /etc/apt/sources.list && \
+    echo 'deb https://mirrors.aliyun.com/debian/ bookworm-updates main contrib non-free non-free-firmware' >> /etc/apt/sources.list
+
+# 安装系统依赖 - 网络优化
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    gcc \
+    g++ \
+    && rm -rf /var/lib/apt/lists/* && apt-get clean
+
+# 复制并安装Python依赖 - 多重备份策略
+COPY requirements.txt ./
+
+# 配置pip镜像源并安装依赖 - 4重备份保障
+RUN pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple && \
+    pip install --upgrade pip && \
+    pip install --no-cache-dir uv
+
+# 多重备份安装策略 - 优先使用清华源
+RUN (pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt) || \
+    (pip install --no-cache-dir -i https://mirrors.aliyun.com/pypi/simple -r requirements.txt) || \
+    (pip install --no-cache-dir -i https://mirror.sjtu.edu.cn/pypi/web/simple -r requirements.txt) || \
+    (pip install --no-cache-dir -i https://pypi.org/simple -r requirements.txt)
+
+# 安装开发工具 - 优先使用清华源
+RUN (pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple watchdog debugpy) || \
+    (pip install --no-cache-dir -i https://mirrors.aliyun.com/pypi/simple watchdog debugpy) || \
+    (pip install --no-cache-dir -i https://mirror.sjtu.edu.cn/pypi/web/simple watchdog debugpy) || \
+    (pip install --no-cache-dir watchdog debugpy)
+
+# 复制启动脚本
+COPY start_backend.py ./
+
+# 创建必要的目录
+RUN mkdir -p logs file_db_dir
+
+# 设置权限
+RUN chmod +x start_backend.py
+
+# 暴露端口
+EXPOSE 8080 1601 8188 5678
+
+# 健康检查
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://127.0.0.1:8080/web/health || exit 1
+
+# 开发环境启动命令 - 支持热重载和可选调试
+CMD ["python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "start_backend.py"]

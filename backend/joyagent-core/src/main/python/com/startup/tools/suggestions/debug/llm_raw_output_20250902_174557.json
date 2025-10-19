@@ -1,0 +1,43 @@
+{
+  "projectAnalysis": {
+    "stage": {
+      "currentStage": "unknown",
+      "stageProgress": 0,
+      "completedTasks": [],
+      "upcomingTasks": [],
+      "blockers": []
+    },
+    "strengths": [],
+    "weaknesses": [],
+    "opportunities": [],
+    "threats": [],
+    "mainChallenges": [],
+    "currentFocus": ""
+  },
+  "suggestions": {
+    "immediate": [],
+    "shortTerm": [],
+    "longTerm": []
+  },
+  "roadmap": {
+    "currentPhase": "",
+    "nextPhase": "",
+    "milestones": [],
+    "criticalPath": [],
+    "estimatedTimeline": ""
+  },
+  "resources": {
+    "tools": [],
+    "learning": [],
+    "networking": []
+  },
+  "risks": {
+    "high": [],
+    "medium": [],
+    "low": []
+  },
+  "successMetrics": {
+    "shortTerm": [],
+    "longTerm": []
+  }
+}

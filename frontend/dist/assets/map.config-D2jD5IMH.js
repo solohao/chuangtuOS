@@ -1,0 +1,1 @@
+const t={startup:"#3B82F6",tech:"#3B82F6",environment:"#10B981",education:"#EF4444",health:"#EC4899",finance:"#F59E0B",social:"#8B5CF6",culture:"#F97316",other:"#6B7280",default:"#6B7280"};export{t as P};

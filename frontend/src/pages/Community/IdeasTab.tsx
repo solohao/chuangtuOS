@@ -146,7 +146,7 @@ const IdeasTab: React.FC = () => {
         </div>
         <motion.div layout className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <AnimatePresence>
-            {ideas.map((idea, index) => (
+            {ideas.map((idea: any, index: number) => (
               <IdeaCard key={idea.id} idea={{ ...idea, rank: index + 1 }} />
             ))}
           </AnimatePresence>

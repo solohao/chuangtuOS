@@ -1,0 +1,126 @@
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Node modules - 完全排除所有可能的node_modules
+node_modules/
+**/node_modules/
+frontend/node_modules/
+backend/ui/node_modules/
+**/pnpm-lock.yaml
+**/.pnpm/
+**/.pnpm-store/
+**/package-lock.json
+**/yarn.lock
+frontend/dist/
+backend/ui/dist/
+# 排除所有npm相关缓存目录
+**/.npm/
+**/.yarn/
+**/.cache/
+# 排除特定的pnpm相关文件
+**/@ampproject+remapping*/
+**/gen-mapping*/
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env
+pip-log.txt
+pip-delete-this-directory.txt
+.tox
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git
+.mypy_cache
+.pytest_cache
+.hypothesis
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage
+
+# nyc test coverage
+.nyc_output
+
+# Dependency directories
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file (keep config/.env.example)
+config/.env.local
+config/.env.development
+config/.env.production
+# .env - 需要用于生产环境构建（由配置脚本生成）
+
+# Backup files
+*.backup
+*.bak
+
+# Temporary files
+tmp/
+temp/
+
+# Build artifacts
+build/
+dist/
+
+# SSL certificates (will be mounted as volume)
+nginx/ssl/
+
+# Data directories (will be mounted as volumes)
+data/logs/
+data/file_db_dir/
+data/uploads/

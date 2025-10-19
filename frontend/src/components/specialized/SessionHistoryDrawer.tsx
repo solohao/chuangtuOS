@@ -28,12 +28,17 @@ const SessionHistoryDrawer: React.FC<SessionHistoryDrawerProps> = ({
         try {
           // 尝试从后端加载会话
           const backendSessions = await chatSessionService.getSessions();
-          setSessions(backendSessions);
+          setSessions(Array.isArray(backendSessions) ? backendSessions : []);
         } catch (error) {
           console.error('从后端加载会话失败，使用本地存储:', error);
           // 如果后端请求失败，回退到本地存储
-          const localSessions = chatHistoryService.getAllSessions();
-          setSessions(localSessions);
+          try {
+            const localSessions = chatHistoryService.getAllSessions();
+            setSessions(Array.isArray(localSessions) ? localSessions : []);
+          } catch (localError) {
+            console.error('加载本地会话也失败:', localError);
+            setSessions([]);
+          }
         }
       };
       
@@ -76,8 +81,21 @@ const SessionHistoryDrawer: React.FC<SessionHistoryDrawerProps> = ({
 
   // 过滤会话
   const filteredSessions = React.useMemo(() => {
+    // 确保sessions是有效数组
+    if (!Array.isArray(sessions)) return [];
+    
     if (filter === 'all') return sessions;
-    return sessions.filter(session => session.mode === filter);
+    if (filter === 'recent') {
+      // 显示最近7天的会话
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      return sessions.filter(session => session.lastUpdated && new Date(session.lastUpdated) > sevenDaysAgo);
+    }
+    if (filter === 'starred') {
+      // 显示重要会话（消息数量较多的会话）
+      return sessions.filter(session => session.messages && session.messages.length > 5);
+    }
+    return sessions;
   }, [sessions, filter]);
 
   // 格式化日期
@@ -144,19 +162,19 @@ const SessionHistoryDrawer: React.FC<SessionHistoryDrawerProps> = ({
           className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
           onClick={() => setFilter('all')}
         >
-          全部
+          全部会话
         </button>
         <button
-          className={`filter-btn ${filter === 'orchestrated' ? 'active' : ''}`}
-          onClick={() => setFilter('orchestrated')}
+          className={`filter-btn ${filter === 'recent' ? 'active' : ''}`}
+          onClick={() => setFilter('recent')}
         >
-          编排模式
+          最近会话
         </button>
         <button
-          className={`filter-btn ${filter === 'direct' ? 'active' : ''}`}
-          onClick={() => setFilter('direct')}
+          className={`filter-btn ${filter === 'starred' ? 'active' : ''}`}
+          onClick={() => setFilter('starred')}
         >
-          直接模式
+          重要会话
         </button>
       </div>
 
@@ -173,13 +191,16 @@ const SessionHistoryDrawer: React.FC<SessionHistoryDrawerProps> = ({
               onClick={() => onSelectSession(session.id)}
             >
               <div className="session-info">
-                <div className="session-mode">
-                  {session.mode === 'orchestrated' ? '编排模式' : '直接模式'}
-                  {session.agentId && (
-                    <span className="session-agent">
-                      {' '}• {session.agentId.replace(/_agent$/, '')}
+                <div className="session-meta">
+                  <span className="session-id">会话 #{session.id.split('_')[1]?.substring(0, 6)}...</span>
+                  {session.projectId && (
+                    <span className="session-project">
+                      • 项目: {session.projectId}
                     </span>
                   )}
+                  <span className="session-messages">
+                    • {session.messages.length} 条消息
+                  </span>
                 </div>
                 <div className="session-preview">{getSessionPreview(session)}</div>
                 <div className="session-time">

@@ -1,0 +1,19 @@
+{
+  "id": "guidance_1756648016_fb1ed5f2",
+  "messages": [
+    {
+      "id": "msg_0",
+      "role": "user",
+      "content": "我想开发一款创业Agent",
+      "timestamp": "2025-08-31T21:46:56.898695"
+    },
+    {
+      "id": "msg_1",
+      "role": "assistant",
+      "content": "听起来很有趣的想法！开发一款创业Agent确实能帮助很多创业者。为了更好地理解你的构想，我想先了解一下：你心目中的这款创业Agent具体是什么样子的？它主要会帮助创业者解决哪些问题呢？",
+      "timestamp": "2025-08-31T21:47:00.020534"
+    }
+  ],
+  "lastUpdated": "2025-08-31T21:47:00.020534",
+  "agentId": "entrepreneurship_guidance_v2"
+}

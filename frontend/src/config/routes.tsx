@@ -3,14 +3,17 @@ import ProtectedRoute from '../components/auth/ProtectedRoute';
 
 // 懒加载页面组件
 const HomePage = lazy(() => import('../pages/Home/HomePage'));
+const AgentIntroPage = lazy(() => import('../pages/Agent/AgentIntroPage'));
+const AgentWorkspaceEntry = lazy(() => import('../pages/Agent/AgentWorkspaceEntry'));
 const ProjectDetail = lazy(() => import('../pages/Projects/ProjectDetail'));
 const ProjectsPage = lazy(() => import('../pages/Projects/ProjectsPage'));
 const CreateProject = lazy(() => import('../pages/Projects/CreateProject'));
-const AgentPage = lazy(() => import('../pages/Agent/AgentPage'));
+const UnifiedAgentPage = lazy(() => import('../pages/Agent/UnifiedAgentPage'));
 const MakerCommunityPage = lazy(() => import('../pages/MakerCommunity/MakerCommunityPage'));
 const SkillsMarketPage = lazy(() => import('../pages/SkillsMarket/SkillsMarketPage'));
 const DevCenterPage = lazy(() => import('../pages/DevCenter/DevCenterPage'));
 const CommunityLayout = lazy(() => import('../pages/Community/CommunityLayout'));
+const CanvasWorkspacePage = lazy(() => import('../pages/Canvas/CanvasWorkspacePage'));
 const LoginPage = lazy(() => import('../pages/Auth/LoginPage'));
 const RegisterPage = lazy(() => import('../pages/Auth/RegisterPage'));
 const AuthCallback = lazy(() => import('../pages/Auth/AuthCallback'));
@@ -27,9 +30,13 @@ const LoadingFallback = () => (
 
 // 路由配置
 const routes = [
-  // 公共路由
+  // 公共路由 - 默认显示智能体介绍页面
   {
     path: '/',
+    element: <Suspense fallback={<LoadingFallback />}><AgentIntroPage /></Suspense>
+  },
+  {
+    path: '/home',
     element: <Suspense fallback={<LoadingFallback />}><HomePage /></Suspense>
   },
   {
@@ -70,7 +77,15 @@ const routes = [
   },
   {
     path: '/agent',
-    element: <Suspense fallback={<LoadingFallback />}><AgentPage /></Suspense>
+    element: <Suspense fallback={<LoadingFallback />}><AgentIntroPage /></Suspense>
+  },
+  {
+    path: '/agent/entry',
+    element: <Suspense fallback={<LoadingFallback />}><AgentWorkspaceEntry /></Suspense>
+  },
+  {
+    path: '/agent/workspace/:agentType?',
+    element: <Suspense fallback={<LoadingFallback />}><UnifiedAgentPage /></Suspense>
   },
   {
     path: '/maker-community',
@@ -83,6 +98,10 @@ const routes = [
   {
     path: '/dev-center',
     element: <Suspense fallback={<LoadingFallback />}><DevCenterPage /></Suspense>
+  },
+  {
+    path: '/canvas/workspace',
+    element: <Suspense fallback={<LoadingFallback />}><CanvasWorkspacePage /></Suspense>
   },
   
   // 受保护的路由

@@ -17,9 +17,32 @@ from starlette.middleware.cors import CORSMiddleware
 
 from genie_tool.util.middleware_util import UnknownException, HTTPProcessTimeMiddleware
 
-# 按优先级加载环境变量：.env.local > .env
-load_dotenv("../../.env")
-load_dotenv("../../.env.local")
+# 按优先级加载环境变量：config目录下的环境文件
+import os
+from pathlib import Path
+
+# 获取项目根目录和config目录
+project_root = Path(__file__).parent.parent.parent
+config_dir = project_root / "config"
+environment = os.getenv("APP_ENV", "development")
+
+# 按优先级选择唯一的环境文件加载
+env_files = [
+    config_dir / f".env.{environment}",  # .env.development 或 .env.production (首选)
+    config_dir / ".env.local",           # 本地覆盖文件
+    config_dir / ".env",                 # 通用环境文件（兼容性）
+]
+
+loaded_env_file = None
+for env_file in env_files:
+    if env_file.exists():
+        print(f"[INFO] genie-tool 加载配置文件: {env_file}")
+        load_dotenv(env_file)
+        loaded_env_file = env_file
+        break  # 只加载第一个找到的文件
+
+if not loaded_env_file:
+    print(f"[WARNING] genie-tool 警告: 未找到环境配置文件 (.env.{environment})")
 
 
 def print_logo():

@@ -1,0 +1,37 @@
+[Unit]
+Description=ChuangYeXingQiu Backend Service - Multi-Agent System
+Documentation=https://github.com/solohao/chuangyexingqiu
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/www/wwwroot/chuangyexingqiu.guangliangzhisuan.com
+Environment=PATH=/usr/bin:/usr/local/bin:/usr/sbin:/sbin
+Environment=APP_ENV=production
+Environment=PYTHONPATH=/www/wwwroot/chuangyexingqiu.guangliangzhisuan.com/backend:/www/wwwroot/chuangyexingqiu.guangliangzhisuan.com
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 start_backend.py
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+KillMode=mixed
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=chuangyexingqiu-backend
+
+# 资源限制
+LimitNOFILE=65536
+LimitNPROC=32768
+
+# 安全配置
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=false
+ProtectSystem=false
+
+[Install]
+WantedBy=multi-user.target

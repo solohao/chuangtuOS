@@ -74,15 +74,11 @@ export class BackendApiService {
   private genieToolUrl: string;
 
   constructor() {
-    // 根据环境配置API地址 - 指向Python服务
-    this.baseUrl = process.env.NODE_ENV === 'production'
-      ? 'https://api.yourapp.com'
-      : 'http://localhost:8080';
+    // 本地测试使用localhost，部署时通过环境变量指定域名
+    this.baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
     this.joyagentUrl = `${this.baseUrl}/api/startup-agents`;
-    this.genieToolUrl = process.env.NODE_ENV === 'production'
-      ? 'https://genie.yourapp.com'
-      : 'http://localhost:1601';
+    this.genieToolUrl = import.meta.env.VITE_GENIE_TOOL_URL || 'http://localhost:1601';
   }
 
   /**

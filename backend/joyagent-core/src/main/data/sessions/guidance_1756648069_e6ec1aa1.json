@@ -1,0 +1,19 @@
+{
+  "id": "guidance_1756648069_e6ec1aa1",
+  "messages": [
+    {
+      "id": "msg_0",
+      "role": "user",
+      "content": "我想开发一款智能垃圾桶",
+      "timestamp": "2025-08-31T21:47:49.334812"
+    },
+    {
+      "id": "msg_1",
+      "role": "assistant",
+      "content": "智能垃圾桶听起来是个有趣的想法！为了更好地帮助你梳理这个创业概念，我想了解更多细节。你最初是怎么想到开发智能垃圾桶的？你认为它能解决什么具体问题？",
+      "timestamp": "2025-08-31T21:47:52.045368"
+    }
+  ],
+  "lastUpdated": "2025-08-31T21:47:52.045368",
+  "agentId": "entrepreneurship_guidance_v2"
+}

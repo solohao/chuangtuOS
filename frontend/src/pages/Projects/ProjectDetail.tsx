@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { MapPin } from 'lucide-react'
-import { PROJECT_TYPE_COLORS } from '../../config/amap.config'
+import { PROJECT_TYPE_COLORS } from '../../config/map.config'
 import { ProjectService } from '../../services/project.service'
-import MapComponent from '../../components/specialized/MapComponent'
+import LeafletMapComponent from '../../components/specialized/LeafletMapComponent'
 import ProjectActions from '../../components/specialized/ProjectActions'
 import ProjectComments from '../../components/specialized/ProjectComments'
 
@@ -369,7 +369,7 @@ const ProjectDetail: React.FC = () => {
               </div>
               {project.latitude && project.longitude && (
                 <div className="h-80 rounded-lg overflow-hidden mt-4">
-                  <MapComponent 
+                  <LeafletMapComponent 
                     projects={[{
                       ...project,
                       position: [project.longitude, project.latitude]

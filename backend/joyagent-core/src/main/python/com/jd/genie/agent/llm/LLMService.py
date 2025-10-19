@@ -9,7 +9,8 @@ import os
 import json
 import asyncio
 from typing import Dict, Any, List, Optional, AsyncGenerator
-from loguru import logger
+import logging
+logger = logging.getLogger(__name__)
 from openai import OpenAI
 
 
@@ -17,21 +18,70 @@ class LLMService:
     """LLM服务类"""
     
     def __init__(self):
+        self.api_key = None
+        self.base_url = None
+        self.default_model = None
+        self.glm45_model = None
+        self.entrepreneurship_model = None
+        self.client = None
+        self._initialized = False
+        
+        # 尝试初始化，但不强制要求环境变量
+        self._try_initialize()
+    
+    def _try_initialize(self):
+        """尝试初始化，如果环境变量不可用则延迟到后续调用"""
         # 从环境变量获取配置
         self.api_key = os.getenv("MODELSCOPE_ACCESS_TOKEN")
         self.base_url = os.getenv("MODELSCOPE_API_INFERENCE_URL", "https://api-inference.modelscope.cn/v1")
         self.default_model = os.getenv("DEFAULT_MODEL", "Qwen/Qwen2.5-7B-Instruct")
         
-        if not self.api_key:
-            logger.warning("MODELSCOPE_ACCESS_TOKEN not found in environment variables, LLM service will be disabled")
+        # 专用模型配置
+        self.glm45_model = os.getenv("GLM45_MODEL", "ZhipuAI/GLM-4.5")
+        self.entrepreneurship_model = os.getenv("ENTREPRENEURSHIP_GUIDANCE_MODEL", "ZhipuAI/GLM-4.5")
+        
+        if not self.api_key or self.api_key == "your_modelscope_api_key_here":
+            if not self._initialized:  # 只在第一次初始化时警告
+                logger.warning("MODELSCOPE_ACCESS_TOKEN not found in environment variables, LLM service will be disabled")
             self.client = None
+            self._initialized = False
         else:
             # 创建OpenAI客户端
-            self.client = OpenAI(
-                api_key=self.api_key,
-                base_url=self.base_url
-            )
-            logger.info(f"LLM服务初始化成功 - Base URL: {self.base_url}, Model: {self.default_model}")
+            try:
+                self.client = OpenAI(
+                    api_key=self.api_key,
+                    base_url=self.base_url
+                )
+                if not self._initialized:  # 只在首次成功初始化时输出日志
+                    logger.info(f"LLM服务初始化成功 - Base URL: {self.base_url}")
+                    logger.info(f"默认模型: {self.default_model}")
+                    logger.info(f"GLM4.5模型: {self.glm45_model}")
+                    logger.info(f"创业引导模型: {self.entrepreneurship_model}")
+                self._initialized = True
+            except Exception as e:
+                logger.error(f"LLM服务初始化失败: {e}")
+                self.client = None
+                self._initialized = False
+    
+    def reload_config(self):
+        """重新加载配置 - 用于环境变量更新后重新初始化"""
+        logger.info("重新加载LLM服务配置...")
+        old_initialized = self._initialized
+        self._try_initialize()
+        
+        if not old_initialized and self._initialized:
+            logger.info("✅ LLM服务已成功初始化！")
+        elif old_initialized and not self._initialized:
+            logger.warning("⚠️ LLM服务配置丢失！")
+        elif self._initialized:
+            logger.info("🔄 LLM服务配置已更新")
+    
+    def is_available(self) -> bool:
+        """检查LLM服务是否可用"""
+        if not self._initialized:
+            # 尝试重新初始化
+            self._try_initialize()
+        return self._initialized and self.client is not None
     
     async def chat_completion(
         self,
@@ -43,73 +93,43 @@ class LLMService:
     ) -> Dict[str, Any]:
         """聊天完成接口"""
         try:
-            if not self.client:
+            if not self.is_available() or self.client is None:
                 return {
                     "error": "LLM service not available: API key not configured"
                 }
             
-            model = model or self.default_model
+            # 解析模型为非空字符串
+            resolved_model: str = model or (self.default_model or "Qwen/Qwen2.5-7B-Instruct")
             
             # 使用OpenAI客户端调用
             response = self.client.chat.completions.create(
-                model=model,
-                messages=messages,
+                model=resolved_model,
+                messages=messages,  # type: ignore
                 temperature=temperature,
                 max_tokens=max_tokens,
-                stream=stream
+                stream=False
             )
             
-            if stream:
-                # 流式响应处理
-                return {"stream": response}
-            else:
-                # 非流式响应
-                return {
-                    "choices": [{
-                        "message": {
-                            "content": response.choices[0].message.content,
-                            "role": "assistant"
-                        }
-                    }]
-                }
-                    
-        except Exception as e:
-            logger.error(f"LLM service error: {e}")
+            content: Optional[str] = response.choices[0].message.content  # type: ignore[attr-defined]
+            
             return {
-                "error": str(e)
+                "choices": [{
+                    "message": {
+                        "content": content or ""
+                    }
+                }],
+                "usage": {
+                    "prompt_tokens": response.usage.prompt_tokens if getattr(response, "usage", None) else 0,
+                    "completion_tokens": response.usage.completion_tokens if getattr(response, "usage", None) else 0,
+                    "total_tokens": response.usage.total_tokens if getattr(response, "usage", None) else 0
+                }
             }
-    
-    async def chat_completion_stream(
-        self,
-        messages: List[Dict[str, str]],
-        model: Optional[str] = None,
-        temperature: float = 0.7,
-        max_tokens: int = 2000
-    ) -> AsyncGenerator[str, None]:
-        """流式聊天完成接口"""
-        try:
-            if not self.client:
-                yield "Error: LLM service not available: API key not configured"
-                return
-            
-            model = model or self.default_model
-            
-            # 使用OpenAI客户端进行流式调用
-            response = self.client.chat.completions.create(
-                model=model,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                stream=True
-            )
-            
-            for chunk in response:
-                if chunk.choices[0].delta.content:
-                    yield chunk.choices[0].delta.content
-                                
+                
         except Exception as e:
-            logger.error(f"LLM stream service error: {e}")
-            yield f"Error: {str(e)}"
+            logger.error(f"Chat completion error: {e}")
+            return {
+                "error": f"Chat completion failed: {str(e)}"
+            }
     
     async def generate_response(
         self,
@@ -120,10 +140,10 @@ class LLMService:
         max_tokens: int = 2000
     ) -> str:
         """生成响应（简化接口）"""
-        if not self.client:
+        if not self.is_available() or self.client is None:
             return "Error: LLM service not available: API key not configured"
         
-        messages = []
+        messages: List[Dict[str, str]] = []
         
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
@@ -131,18 +151,20 @@ class LLMService:
         messages.append({"role": "user", "content": prompt})
         
         try:
-            model = model or self.default_model
+            # 解析模型为非空字符串
+            resolved_model: str = model or (self.default_model or "Qwen/Qwen2.5-7B-Instruct")
             
             # 直接使用OpenAI客户端
             response = self.client.chat.completions.create(
-                model=model,
-                messages=messages,
+                model=resolved_model,
+                messages=messages,  # type: ignore
                 temperature=temperature,
                 max_tokens=max_tokens,
                 stream=False
             )
             
-            return response.choices[0].message.content
+            content: Optional[str] = response.choices[0].message.content  # type: ignore[attr-defined]
+            return content or ""
             
         except Exception as e:
             logger.error(f"Generate response error: {e}")
@@ -156,12 +178,12 @@ class LLMService:
         temperature: float = 0.7,
         max_tokens: int = 2000
     ) -> AsyncGenerator[str, None]:
-        """生成流式响应（简化接口）"""
-        if not self.client:
+        """流式生成响应"""
+        if not self.is_available() or self.client is None:
             yield "Error: LLM service not available: API key not configured"
             return
         
-        messages = []
+        messages: List[Dict[str, str]] = []
         
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
@@ -169,25 +191,37 @@ class LLMService:
         messages.append({"role": "user", "content": prompt})
         
         try:
-            model = model or self.default_model
+            # 解析模型为非空字符串
+            resolved_model: str = model or (self.default_model or "Qwen/Qwen2.5-7B-Instruct")
             
-            # 直接使用OpenAI客户端进行流式调用
-            response = self.client.chat.completions.create(
-                model=model,
-                messages=messages,
+            # 使用OpenAI客户端的流式调用
+            stream_resp = self.client.chat.completions.create(
+                model=resolved_model,
+                messages=messages,  # type: ignore
                 temperature=temperature,
                 max_tokens=max_tokens,
                 stream=True
             )
             
-            for chunk in response:
-                if chunk.choices[0].delta.content:
-                    yield chunk.choices[0].delta.content
+            for chunk in stream_resp:
+                # 有些SDK将delta放在choices[0].delta.content，下同
+                delta = getattr(chunk.choices[0], "delta", None)
+                piece: Optional[str] = getattr(delta, "content", None) if delta is not None else None
+                if piece is not None:
+                    yield piece
                     
         except Exception as e:
-            logger.error(f"Generate stream response error: {e}")
+            logger.error(f"Stream response error: {e}")
             yield f"Error: {str(e)}"
+    
+    def get_entrepreneurship_model(self) -> str:
+        """获取创业引导模型"""
+        return (self.entrepreneurship_model or "ZhipuAI/GLM-4.5")
+    
+    def get_glm45_model(self) -> str:
+        """获取GLM4.5模型"""
+        return (self.glm45_model or "ZhipuAI/GLM-4.5")
 
 
-# 全局LLM服务实例
+# 全局LLM服务实例 - 使用延迟初始化
 llm_service = LLMService()

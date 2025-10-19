@@ -1,0 +1,19 @@
+{
+  "id": "guidance_1756805408_aee5ea48",
+  "messages": [
+    {
+      "id": "msg_0",
+      "role": "user",
+      "content": "hi",
+      "timestamp": "2025-09-02T17:30:08.581030"
+    },
+    {
+      "id": "msg_1",
+      "role": "assistant",
+      "content": "你好！很高兴见到你。我是一名创业引导教练，专门帮助创业者梳理他们的想法、验证市场并制定执行计划。\n\n我们刚刚开始交流，所以我想了解一下：你目前是否有一个创业想法，或者已经在创业的某个阶段了？可以简单分享一下你的情况吗？",
+      "timestamp": "2025-09-02T17:30:11.859234"
+    }
+  ],
+  "lastUpdated": "2025-09-02T17:30:11.859234",
+  "agentId": "entrepreneurship_guidance_v2"
+}

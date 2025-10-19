@@ -1,10 +1,3 @@
-/**
- * 聊天相关类型定义
- */
-
-/**
- * 消息接口
- */
 export interface Message {
   id: string;
   type: 'user' | 'ai' | 'system' | 'agent';
@@ -13,21 +6,34 @@ export interface Message {
   agentId?: string;
   agentName?: string;
   workflowId?: string;
+  metadata?: {
+    clarificationQuestions?: string[];
+    [key: string]: any;
+  };
 }
 
-/**
- * 会话数据接口
- */
-export interface SessionData {
+export interface ChatSession {
   id: string;
-  messages: Message[];
-  lastUpdated: string;
   projectId?: string;
   agentId?: string;
   mode?: 'orchestrated' | 'direct';
+  title: string;
+  messages: Message[];
+  createdAt: Date;
+  lastUpdated: Date;
 }
 
-/**
- * 聊天模式
- */
-export type ChatMode = 'orchestrated' | 'direct'; 
+export interface SessionData {
+  id: string;
+  projectId?: string;
+  agentId?: string;
+  mode?: 'orchestrated' | 'direct';
+  messages: Message[];
+  lastUpdated: string;
+}
+
+export interface ChatContext {
+  projectId?: string;
+  agentId?: string;
+  mode: 'orchestrated' | 'direct';
+}

@@ -1,0 +1,83 @@
+{
+  "project": {
+    "name": "AI对话界面文档上传功能",
+    "version": "1.0.0",
+    "description": "支持多种文档格式的智能对话系统"
+  },
+  "features": {
+    "document_upload": {
+      "supported_formats": [
+        {
+          "type": "PDF",
+          "extensions": [".pdf"],
+          "mime_type": "application/pdf",
+          "max_size": "10MB"
+        },
+        {
+          "type": "Word",
+          "extensions": [".doc", ".docx"],
+          "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "max_size": "10MB"
+        },
+        {
+          "type": "PowerPoint",
+          "extensions": [".pptx"],
+          "mime_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          "max_size": "10MB"
+        },
+        {
+          "type": "Excel",
+          "extensions": [".xlsx", ".xls"],
+          "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "max_size": "10MB"
+        }
+      ]
+    },
+    "text_extraction": {
+      "algorithms": ["PyPDF2", "python-docx", "python-pptx", "openpyxl"],
+      "encoding": "UTF-8",
+      "error_handling": true
+    }
+  },
+  "api_endpoints": {
+    "upload": "/api/upload-document",
+    "pdf_extract": "/api/extract-pdf-text",
+    "word_extract": "/api/extract-word-text",
+    "pptx_extract": "/api/extract-pptx-text",
+    "xlsx_extract": "/api/extract-xlsx-text",
+    "health": "/api/upload/health"
+  },
+  "configuration": {
+    "max_file_size": 10485760,
+    "allowed_extensions": [".pdf", ".doc", ".docx", ".pptx", ".xlsx", ".xls", ".txt", ".md", ".json"],
+    "timeout": 30,
+    "concurrent_uploads": 5
+  },
+  "test_cases": [
+    {
+      "name": "PDF文本提取测试",
+      "file": "sample.pdf",
+      "expected": "成功提取PDF中的所有文本内容"
+    },
+    {
+      "name": "Word文档提取测试",
+      "file": "sample.docx",
+      "expected": "提取段落文本和表格数据"
+    },
+    {
+      "name": "PowerPoint提取测试",
+      "file": "sample.pptx",
+      "expected": "提取所有幻灯片的文本内容"
+    },
+    {
+      "name": "Excel提取测试",
+      "file": "sample.xlsx",
+      "expected": "提取工作表中的数据内容"
+    }
+  ],
+  "performance_metrics": {
+    "target_response_time": "< 3秒",
+    "concurrent_requests": 10,
+    "success_rate": "> 95%"
+  }
+}

@@ -103,7 +103,7 @@ class BaseAgentResponseHandler(ABC):
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.post(
-                    "http://127.0.0.1:1601/search",
+                    f"{os.getenv('GENIE_TOOL_URL', 'http://localhost:1601')}/search",
                     json=parameters,
                     timeout=30.0
                 )
@@ -119,7 +119,7 @@ class BaseAgentResponseHandler(ABC):
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.post(
-                    "http://127.0.0.1:1601/code",
+                    f"{os.getenv('GENIE_TOOL_URL', 'http://localhost:1601')}/code",
                     json=parameters,
                     timeout=60.0
                 )
@@ -135,7 +135,7 @@ class BaseAgentResponseHandler(ABC):
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.post(
-                    "http://127.0.0.1:1601/report",
+                    f"{os.getenv('GENIE_TOOL_URL', 'http://localhost:1601')}/report",
                     json=parameters,
                     timeout=60.0
                 )

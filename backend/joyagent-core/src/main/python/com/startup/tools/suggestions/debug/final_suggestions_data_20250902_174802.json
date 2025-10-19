@@ -1,0 +1,125 @@
+{
+  "projectAnalysis": {
+    "stage": {
+      "currentStage": "unknown",
+      "stageProgress": 0,
+      "completedTasks": [],
+      "upcomingTasks": [],
+      "blockers": [
+        "缺少项目信息"
+      ]
+    },
+    "strengths": [],
+    "weaknesses": [
+      "缺少项目描述"
+    ],
+    "opportunities": [],
+    "threats": [],
+    "mainChallenges": [
+      "无法确定项目重点"
+    ],
+    "currentFocus": "需要更多信息"
+  },
+  "suggestions": {
+    "immediate": [
+      {
+        "id": "provide_project_info",
+        "title": "提供项目详细信息",
+        "description": "请提供创业项目的详细信息，包括项目概念、目标市场、团队情况等",
+        "category": "信息收集",
+        "priority": "high",
+        "impact": "high",
+        "effort": "low",
+        "timeline": "立即",
+        "actionItems": [
+          "描述项目概念",
+          "说明目标市场",
+          "介绍团队背景",
+          "分享当前进展"
+        ],
+        "expectedOutcome": "获得足够的项目信息以进行有效分析",
+        "successMetrics": [
+          "提供完整的项目描述"
+        ],
+        "resources": {
+          "tools": [],
+          "links": [],
+          "contacts": []
+        }
+      }
+    ],
+    "shortTerm": [],
+    "longTerm": []
+  },
+  "roadmap": {
+    "currentPhase": "信息收集阶段",
+    "nextPhase": "项目分析阶段",
+    "milestones": [
+      {
+        "id": "info_collection",
+        "title": "收集项目信息",
+        "description": "获取足够的项目信息以进行分析",
+        "targetDate": "尽快",
+        "status": "pending",
+        "dependencies": [
+          "用户提供项目详情"
+        ],
+        "deliverables": [
+          "完整的项目描述"
+        ]
+      }
+    ],
+    "criticalPath": [
+      "信息收集",
+      "项目分析",
+      "建议制定"
+    ],
+    "estimatedTimeline": "信息收集完成后1-2天可提供完整分析"
+  },
+  "resources": {
+    "tools": [],
+    "learning": [],
+    "networking": []
+  },
+  "risks": {
+    "high": [
+      {
+        "title": "信息不足",
+        "description": "缺少项目基本信息导致无法提供有效建议",
+        "probability": 100,
+        "impact": 90,
+        "mitigation": [
+          "提供详细的项目信息",
+          "描述具体问题和挑战"
+        ]
+      }
+    ],
+    "medium": [],
+    "low": []
+  },
+  "successMetrics": {
+    "shortTerm": [
+      {
+        "metric": "项目信息收集",
+        "target": "完整的项目描述",
+        "timeframe": "尽快",
+        "measurement": "提供信息的完整性和详细程度"
+      }
+    ],
+    "longTerm": [
+      {
+        "metric": "项目分析完成",
+        "target": "提供完整的JSON分析报告",
+        "timeframe": "信息收集后1-2天",
+        "measurement": "分析报告的质量和实用性"
+      }
+    ]
+  },
+  "metadata": {
+    "generatedAt": "2025-09-02T17:48:02.552375",
+    "version": "1.0",
+    "sessionId": "session_1756806416063_v8bxplatw",
+    "confidenceScore": 75,
+    "dataQuality": "medium"
+  }
+}

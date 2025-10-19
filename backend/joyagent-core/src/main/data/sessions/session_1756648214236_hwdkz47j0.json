@@ -1,0 +1,25 @@
+{
+  "id": "session_1756648214236_hwdkz47j0",
+  "messages": [
+    {
+      "role": "user",
+      "content": "我想开发一款创业Agent",
+      "messageId": "1756648454649_kwv2yhzkl_user",
+      "id": "1756648454649_kwv2yhzkl_user",
+      "type": "user",
+      "timestamp": "2025-08-31T13:54:14.649Z"
+    },
+    {
+      "role": "assistant",
+      "content": "听起来很有趣的想法！开发一款创业Agent确实能帮助很多创业者。我想更了解一下你的想法：\n\n你心目中的创业Agent具体是什么样的呢？它主要会帮助创业者解决哪些问题？比如是帮助梳理商业想法、制定计划，还是提供市场分析之类的功能？",
+      "messageId": "1756648457515_h7gbjulu0_final",
+      "id": "1756648457515_h7gbjulu0_final",
+      "type": "ai",
+      "timestamp": "2025-08-31T13:54:17.515Z"
+    }
+  ],
+  "lastUpdated": "2025-08-31T21:54:50.799977",
+  "agentId": "entrepreneurship_guidance_v2",
+  "mode": "orchestrated",
+  "sessionId": "session_1756648214236_hwdkz47j0"
+}

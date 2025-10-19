@@ -32,7 +32,7 @@ class RequirementAnalysisAgent(LangGraphAgent):
     
     # ==================== LangGraph接口实现 ====================
     
-    def extract_parameters_from_state(self, state: ConversationState) -> Dict[str, Any]:
+    async def extract_parameters_from_state(self, state: ConversationState) -> Dict[str, Any]:
         """从对话状态中提取参数"""
         # 基础项目描述
         project_description = state.get("project_description", "") or state.get("user_message", "")

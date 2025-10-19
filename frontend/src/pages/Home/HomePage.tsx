@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import MapComponent from '../../components/specialized/MapComponent';
+import LeafletMapComponent from '../../components/specialized/LeafletMapComponent';
 import ViewToggleFilterPanel from '../../components/common/ViewToggleFilterPanel';
 import ProjectCard from '../../components/specialized/ProjectCard';
+import MapDataInsights from '../../components/specialized/MapDataInsights';
+import MapEmptyState from '../../components/specialized/MapEmptyState';
 import Header from '../../components/layout/Header';
 import { ProjectService, ProjectFilters } from '../../services/project.service';
 import { ProjectWithLocation, GeoLocation, GeoBounds } from '../../types/geolocation.types';
@@ -81,6 +83,9 @@ const HomePage: React.FC = () => {
   const [hotProjects, setHotProjects] = useState<ProjectWithLocation[]>([]);
   const [loading, setLoading] = useState(true);
   const [userLocation, setUserLocation] = useState<GeoLocation | null>(null);
+  const [mapCenter, setMapCenter] = useState<[number, number] | null>(null);
+  const [isLocatingFromPanel, setIsLocatingFromPanel] = useState(false);
+  const [isUserCentered, setIsUserCentered] = useState(false);
 
   const [filters, setFilters] = useState({ projectType: '', teamSize: '', fundingStage: '' });
   const [viewMode, setViewMode] = useState<'map' | 'grid'>('map');
@@ -89,6 +94,7 @@ const HomePage: React.FC = () => {
   useEffect(() => {
     const loadProjects = async () => {
       setLoading(true);
+      
       try {
         const projectFilters: ProjectFilters = {
           is_published: true,
@@ -119,6 +125,7 @@ const HomePage: React.FC = () => {
         const projectsWithLocation = rawProjects
           .map(convertToProjectWithLocation)
           .filter(project => project && project.id); // 过滤掉转换失败的项目
+        
         setProjects(projectsWithLocation);
         
         // 设置热门项目（取前3个有位置信息的项目）
@@ -135,33 +142,85 @@ const HomePage: React.FC = () => {
     loadProjects();
   }, [filters.projectType, filters.fundingStage]);
 
-  // 获取用户位置（仅在用户交互后）
+  // 使用浏览器原生定位API
   const requestUserLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            accuracy: position.coords.accuracy
-          });
-        },
-        (error) => {
-          console.warn('获取用户位置失败:', error);
-        }
-      );
+    if (!navigator.geolocation) {
+      console.warn('浏览器不支持定位功能');
+      return;
     }
+
+    setIsLocatingFromPanel(true);
+    
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const newLocation = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy
+        };
+        
+        setUserLocation(newLocation);
+        setIsUserCentered(true);
+        setIsLocatingFromPanel(false);
+        
+        // 如果是地图视图，设置地图中心到用户位置
+        if (viewMode === 'map') {
+          setMapCenter([newLocation.latitude, newLocation.longitude]);
+        }
+        
+        console.log('✅ 定位成功:', newLocation);
+      },
+      (error) => {
+        console.error('定位失败:', error);
+        setIsLocatingFromPanel(false);
+        setIsUserCentered(false);
+        
+        // 提供友好的错误提示
+        let errorMessage = '定位失败';
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = '定位权限被拒绝，请在浏览器设置中允许位置访问';
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = '定位信息不可用，请检查设备GPS设置';
+            break;
+          case error.TIMEOUT:
+            errorMessage = '定位超时，请检查网络连接或稍后重试';
+            break;
+          default:
+            errorMessage = `定位失败: ${error.message}`;
+            break;
+        }
+        
+        // 可以在这里添加错误提示UI
+        console.error(errorMessage);
+      },
+      {
+        enableHighAccuracy: false, // 使用快速定位，平衡精度和速度
+        timeout: 10000, // 10秒超时
+        maximumAge: 300000 // 5分钟内的缓存位置可用
+      }
+    );
   };
 
   const handleMarkerClick = (project: ProjectWithLocation) => setSelectedProject(project);
-  const handleFilterChange = (filterType: string, value: string) => setFilters(prev => ({ ...prev, [filterType]: value }));
+  const handleFilterChange = (filterType: string, value: string) => setFilters((prev: any) => ({ ...prev, [filterType]: value }));
   const handleRefresh = () => {
-    // 重新加载项目数据
-    setFilters(prev => ({ ...prev }));
+    // 重新加载项目数据并重置地图中心
+    setFilters((prev: any) => ({ ...prev }));
+    setMapCenter(null); // 重置地图中心到默认位置
+    setIsUserCentered(false);
+  };
+
+  const handleResetMapToDefault = () => {
+    setMapCenter(null); // 重置地图中心到默认位置
+    setIsUserCentered(false);
   };
   const handleLocateMe = () => {
     requestUserLocation();
   };
+
+
   const handleViewModeChange = (mode: 'map' | 'grid') => setViewMode(mode);
   const handleMapBoundsChange = (bounds: GeoBounds) => {
     // Handle map bounds change if needed in the future
@@ -253,7 +312,8 @@ const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          <div>
+          {/* 热门项目列表 */}
+          <div className="mb-6">
             <h3 className="font-semibold text-gray-800 mb-3">热门项目</h3>
             <ul className="space-y-1">
               {loading ? (
@@ -284,11 +344,17 @@ const HomePage: React.FC = () => {
               )}
             </ul>
           </div>
+
+          {/* 数据洞察组件 */}
+          <MapDataInsights 
+            projects={filteredProjects}
+            className="mb-4"
+          />
         </aside>
         
         {/* Main Content Area */}
         <main className="flex-grow relative overflow-hidden">
-          {/* 新的视图切换和筛选面板 */}
+          {/* 悬浮控制面板 - 在所有视图模式下都显示 */}
           <ViewToggleFilterPanel
             viewMode={viewMode}
             onViewModeChange={handleViewModeChange}
@@ -296,27 +362,34 @@ const HomePage: React.FC = () => {
             onFilterChange={handleFilterChange}
             onRefresh={handleRefresh}
             onLocateMe={handleLocateMe}
+            isLocating={isLocatingFromPanel}
+            isUserCentered={isUserCentered}
           />
           
-          {/* 内容区域容器 - 确保一致的宽度和高度 */}
-          <div className="view-container">
+          {/* 内容区域容器 - 地图占据全部空间 */}
+          <div className="view-container absolute inset-0">
             {/* 地图视图 */}
-            <div className={`map-view ${viewMode === 'map' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-              <MapComponent 
-                projects={filteredProjects}
-                onMarkerClick={handleMarkerClick}
-                onMapBoundsChange={handleMapBoundsChange}
-                hoveredProjectId={hoveredProjectId}
-                clustering={true}
-                highlightCompatibleProjects={true}
-                userLocation={userLocation}
-                loading={loading}
-              />
-            </div>
+            {viewMode === 'map' && (
+              <div className="absolute inset-0 w-full h-full">
+                <LeafletMapComponent 
+                  projects={filteredProjects}
+                  onMarkerClick={handleMarkerClick}
+                  onMapBoundsChange={handleMapBoundsChange}
+                  hoveredProjectId={hoveredProjectId}
+                  userLocation={userLocation}
+                  loading={loading}
+                  center={mapCenter || undefined}
+                  zoom={13}
+                  onResetToDefault={handleResetMapToDefault}
+                  isUserCentered={isUserCentered}
+                />
+              </div>
+            )}
             
             {/* 列表视图 */}
-            <div className={`grid-view ${viewMode === 'grid' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-              <div className="p-6">
+            {viewMode === 'grid' && (
+              <div className="absolute inset-0 w-full h-full overflow-y-auto">
+                <div className="p-6">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {loading ? (
                     <div className="col-span-full text-center py-12 text-gray-500">
@@ -350,48 +423,12 @@ const HomePage: React.FC = () => {
                     </div>
                   )}
                 </div>
+                </div>
               </div>
-            </div>
+            )}
           </div>
           
-          {/* 地图视图下的项目详情弹窗 */}
-          {viewMode === 'map' && selectedProject && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white rounded-lg shadow-lg p-4 w-11/12 max-w-sm transition-all duration-300 z-10">
-              <div className="flex items-start gap-4">
-                <div className="w-20 h-20 rounded-lg bg-gray-200 flex items-center justify-center">
-                  <Briefcase className="w-8 h-8 text-gray-400" />
-                </div>
-                <div className="flex-grow">
-                  <h3 className="font-bold text-gray-900">{selectedProject.title}</h3>
-                  <div className="flex items-center text-sm text-gray-500 mt-1">
-                    <User className="w-4 h-4 mr-2" /> 
-                    <span>{selectedProject.founder_name || '未知创始人'}</span>
-                  </div>
-                  <div className="flex items-center text-sm text-gray-500 mt-1">
-                    <MapPin className="w-4 h-4 mr-2" /> 
-                    <span>{selectedProject.city || selectedProject.location || '位置未知'}</span>
-                  </div>
-                  <div className="text-xs text-gray-400 mt-2 line-clamp-2">
-                    {selectedProject.description}
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-between mt-4">
-                <Link to={`/project/${selectedProject.id}`} className="btn btn-primary flex-1">
-                  查看详情
-                </Link>
-                <button 
-                  className="btn btn-secondary flex-1 ml-2"
-                  onClick={() => {
-                    // 这里可以添加联系创始人的逻辑
-                    alert('联系功能开发中...');
-                  }}
-                >
-                  联系创始人
-                </button>
-              </div>
-            </div>
-          )}
+
         </main>
       </div>
     </div>

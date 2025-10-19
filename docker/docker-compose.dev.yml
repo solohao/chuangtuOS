@@ -1,0 +1,123 @@
+name: chuangyexingqiu-dev
+
+services:
+  # 前端开发服务 - 支持热重载 + 网络优化
+  frontend-dev:
+    image: node:18-alpine
+    working_dir: /app/frontend
+    ports:
+      - "${FRONTEND_PORT:-3002}:3000"  # 前端端口映射
+    volumes:
+      - ../frontend:/app/frontend:cached
+      - ../shared:/app/shared:cached
+      - ../config:/app/config:cached
+      # 排除node_modules避免冲突
+      - /app/frontend/node_modules
+    env_file:
+      - ../config/.env.development
+    environment:
+      - APP_ENV=development
+      - NODE_ENV=development
+      - VITE_HOST=0.0.0.0
+      - VITE_PORT=3000
+      # 网络优化环境变量
+      - NPM_CONFIG_REGISTRY=https://registry.npmmirror.com
+      - NPM_CONFIG_FETCH_TIMEOUT=300000
+      - NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=300000
+    # DNS配置 - 网络优化
+    dns:
+      - 8.8.8.8
+      - 114.114.114.114
+    command: >
+      sh -c "
+        npm config set registry https://registry.npmmirror.com &&
+        npm config set fetch-timeout 300000 &&
+        npm install -g pnpm@latest &&
+        cd /app/frontend &&
+        pnpm config set registry https://registry.npmmirror.com &&
+        pnpm config set network-timeout 300000 &&
+        (pnpm install) || 
+        (npm config set registry https://registry.npm.taobao.org && pnpm install) ||
+        (npm config set registry https://registry.npmjs.org && pnpm install) &&
+        pnpm run dev --host 0.0.0.0 --port 3000
+      "
+    networks:
+      - chuangyexingqiu-dev-network
+    restart: unless-stopped
+
+  # 后端开发服务 - 支持热重载 + 网络优化
+  backend-dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dev
+      # 构建时网络优化
+      network: host
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"           # 后端API端口
+      - "${GENIE_TOOL_PORT:-1601}:1601"        # Genie工具服务端口
+      - "${GENIE_CLIENT_PORT:-8188}:8188"      # Genie客户端服务端口
+      - "${DEBUG_PORT:-5678}:5678"             # Python调试端口
+    volumes:
+      - ../backend:/app/backend
+      - ../shared:/app/shared
+      - ../config:/app/config
+      - ../data/logs:/app/logs
+      - ../data/file_db_dir:/app/file_db_dir
+      - ../data:/app/data
+    env_file:
+      - ../config/.env.development
+    environment:
+      - APP_ENV=development
+      - PYTHONPATH=/app
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+      # 网络优化环境变量
+      - UV_TIMEOUT=300
+      - UV_RETRIES=3
+      - PIP_DEFAULT_TIMEOUT=300
+    # DNS配置 - 网络优化
+    dns:
+      - 8.8.8.8
+      - 114.114.114.114
+    networks:
+      - chuangyexingqiu-dev-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/web/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # RAG服务已简化为前端直接调用MiniMax-M1，无需单独Docker服务
+
+  # Nginx开发代理
+  nginx-dev:
+    image: nginx:alpine
+    ports:
+      - "${NGINX_PORT:-8081}:80"  # Nginx代理端口
+    volumes:
+      - ../docker/nginx/nginx.dev.conf:/etc/nginx/nginx.conf:ro
+      - ../data/logs/nginx:/var/log/nginx
+    depends_on:
+      - frontend-dev
+      - backend-dev
+    networks:
+      - chuangyexingqiu-dev-network
+    restart: unless-stopped
+
+# 网络配置 - 优化设置
+networks:
+  chuangyexingqiu-dev-network:
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: 1500
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  logs:
+  file_db_dir:
+  data:

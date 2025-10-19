@@ -1,0 +1,2363 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+评分智能体
+专门负责假设验证状态追踪、风险预警和评分分析
+"""
+
+import json
+import asyncio
+from typing import Dict, Any, Optional, List, Tuple
+from datetime import datetime, timedelta
+from loguru import logger
+from enum import Enum
+import time
+
+from .LangGraphAgent import LangGraphAgent
+
+# 避免循环导入
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from .workflow.ConversationState import ConversationState
+else:
+    ConversationState = dict
+
+from .types import StartupType, HypothesisLayer, ValidationStage
+from .prompts.StartupPrompts import StartupPrompts
+
+from com.jd.genie.agent.llm.LLMService import llm_service
+
+# 导入AI信息提取器和协作组件
+from .extractors.AIInformationExtractor import AIInformationExtractor
+from .extractors.InformationFusionEngine import InformationFusionEngine
+from .extractors.InformationQualityAssessor import InformationQualityAssessor
+from .collaboration.CollaborationSignalProcessor import (
+    collaboration_signal_processor, SignalType, SignalPriority
+)
+from .collaboration.StateSync import state_sync
+
+
+class RiskLevel(Enum):
+    """风险等级枚举"""
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class ValidationQuality(Enum):
+    """验证质量等级"""
+    POOR = "poor"
+    FAIR = "fair"
+    GOOD = "good"
+    EXCELLENT = "excellent"
+
+
+class ScoreConfidence(Enum):
+    """评分置信度"""
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
+class ScoringAgent(LangGraphAgent):
+    """评分智能体"""
+    
+    def __init__(self, collaboration_mode: str = "dual_agent"):
+        super().__init__(
+            name="scoring_agent",
+            description="评分智能体，专门负责假设验证状态追踪、风险预警和评分分析"
+        )
+        
+        # 协作模式：dual_agent, scoring_only, guidance_only
+        self.collaboration_mode = collaboration_mode
+        
+        # 假设验证状态追踪
+        self.hypothesis_scores = {
+            HypothesisLayer.NEED: {},
+            HypothesisLayer.MARKET: {},
+            HypothesisLayer.BUSINESS: {},
+            HypothesisLayer.EXECUTION: {}
+        }
+        
+        # 验证历史记录
+        self.validation_history = []
+        
+        # 风险预警状态
+        self.active_risks = []
+        self.risk_thresholds = self._initialize_risk_thresholds()
+        
+        # 评分配置
+        self.scoring_config = {
+            "min_validation_samples": 3,
+            "confidence_threshold": 0.7,
+            "risk_alert_threshold": 0.6,
+            "display_readiness_threshold": 0.4
+        }
+        
+        # 协作状态
+        self.collaboration_signals = []
+        self.last_guidance_sync = None
+        
+        # 初始化AI组件
+        self.ai_extractor = AIInformationExtractor()
+        self.fusion_engine = InformationFusionEngine()
+        self.quality_assessor = InformationQualityAssessor()
+        
+        # 只在协作模式下启动协作组件
+        if self.collaboration_mode == "dual_agent":
+            # 注册协作信号处理器
+            self._register_collaboration_handlers()
+            
+            # 启动协作组件
+            collaboration_signal_processor.start()
+            logger.info("[评分智能体] 初始化完成，协作组件已启动")
+        else:
+            logger.info(f"[评分智能体] 初始化完成，单独模式: {self.collaboration_mode}")
+    
+    def _initialize_risk_thresholds(self) -> Dict[str, Dict[str, int]]:
+        """初始化风险阈值"""
+        return {
+            HypothesisLayer.NEED.value: {
+                "痛点存在假设": 60,
+                "痛点强度假设": 55,
+                "解决方案有效假设": 50,
+                "替代方案假设": 40
+            },
+            HypothesisLayer.MARKET.value: {
+                "市场规模假设": 50,
+                "市场增长假设": 45,
+                "用户获取假设": 60,
+                "竞争定位假设": 55
+            },
+            HypothesisLayer.BUSINESS.value: {
+                "付费意愿假设": 50,
+                "定价合理假设": 60,
+                "收入模式假设": 45,
+                "盈利能力假设": 45
+            },
+            HypothesisLayer.EXECUTION.value: {
+                "技术可行假设": 70,
+                "团队能力假设": 60,
+                "资源充足假设": 50,
+                "时间窗口假设": 55
+            }
+        }
+    
+    def _register_collaboration_handlers(self):
+        """注册协作信号处理器"""
+        # 注册各种信号的处理器
+        collaboration_signal_processor.register_handler(
+            SignalType.GUIDANCE_REQUEST, 
+            self._handle_guidance_request
+        )
+        collaboration_signal_processor.register_handler(
+            SignalType.STATE_SYNC, 
+            self._handle_state_sync
+        )
+        logger.info("[评分智能体] 协作信号处理器已注册")
+    
+    async def _handle_guidance_request(self, signal):
+        """处理引导请求信号"""
+        try:
+            request_data = signal.data
+            session_id = request_data.get("session_id")
+            request_type = request_data.get("request_type")
+            
+            if request_type == "risk_assessment":
+                # 执行风险评估
+                risks = await self._assess_current_risks(session_id)
+                
+                # 发送风险预警信号
+                await collaboration_signal_processor.send_risk_alert(
+                    "scoring_agent",
+                    "guidance_agent", 
+                    {
+                        "session_id": session_id,
+                        "risks": risks,
+                        "timestamp": datetime.now().isoformat()
+                    },
+                    SignalPriority.HIGH
+                )
+            
+            logger.info(f"[评分智能体] 处理引导请求: {request_type}")
+            
+        except Exception as e:
+            logger.error(f"[评分智能体] 处理引导请求失败: {e}")
+    
+    async def _handle_state_sync(self, signal):
+        """处理状态同步信号"""
+        try:
+            state_data = signal.data
+            session_id = state_data.get("session_id")
+            
+            # 更新本地状态
+            if "hypothesis_scores" in state_data:
+                self.hypothesis_scores.update(state_data["hypothesis_scores"])
+            
+            # 同步到状态管理器
+            await state_sync.update_scoring_state({
+                "session_id": session_id,
+                "hypothesis_scores": self.hypothesis_scores,
+                "active_risks": self.active_risks,
+                "last_update": datetime.now().isoformat()
+            })
+            
+            logger.info(f"[评分智能体] 状态同步完成: {session_id}")
+            
+        except Exception as e:
+            logger.error(f"[评分智能体] 状态同步失败: {e}")
+    
+    # =================== 核心评分算法 ====================
+    
+    def calculate_hypothesis_score(
+        self, 
+        layer: HypothesisLayer, 
+        hypothesis: str, 
+        validation_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """计算单个假设的评分"""
+        
+        # 基础评分计算
+        base_score = self._calculate_base_score(validation_data)
+        
+        # 验证质量调整
+        quality_adjustment = self._assess_validation_quality(validation_data)
+        
+        # 样本大小调整
+        sample_adjustment = self._calculate_sample_adjustment(validation_data)
+        
+        # 时间衰减调整
+        time_adjustment = self._calculate_time_adjustment(validation_data)
+        
+        # 综合评分
+        final_score = min(100, max(0, 
+            base_score * quality_adjustment * sample_adjustment * time_adjustment
+        ))
+        
+        # 置信度计算
+        confidence = self._calculate_confidence(validation_data, quality_adjustment)
+        
+        return {
+            "score": int(final_score),
+            "confidence": confidence.value,
+            "base_score": int(base_score),
+            "quality_adjustment": quality_adjustment,
+            "sample_adjustment": sample_adjustment,
+            "time_adjustment": time_adjustment,
+            "validation_count": len(validation_data.get("validations", [])),
+            "last_updated": datetime.now().isoformat()
+        }
+    
+    def _calculate_base_score(self, validation_data: Dict[str, Any]) -> float:
+        """计算基础评分"""
+        validations = validation_data.get("validations", [])
+        if not validations:
+            return 0.0
+        
+        # 加权平均，最新的验证权重更高
+        total_weight = 0
+        weighted_sum = 0
+        
+        for i, validation in enumerate(validations):
+            # 时间权重：越新的验证权重越高
+            time_weight = 1.0 + (i * 0.1)  # 最新的权重最高
+            
+            # 方法权重：不同验证方法的可靠性不同
+            method_weight = self._get_method_weight(validation.get("method", ""))
+            
+            # 结果权重
+            result_score = validation.get("score", 0)
+            
+            weight = time_weight * method_weight
+            weighted_sum += result_score * weight
+            total_weight += weight
+        
+        return weighted_sum / total_weight if total_weight > 0 else 0.0
+    
+    def _get_method_weight(self, method: str) -> float:
+        """获取验证方法的权重"""
+        method_weights = {
+            "用户访谈": 0.9,
+            "付费测试": 0.95,
+            "原型测试": 0.85,
+            "市场调研": 0.8,
+            "专家评估": 0.75,
+            "问卷调研": 0.7,
+            "竞品分析": 0.7,
+            "假设验证实验": 0.6
+        }
+        return method_weights.get(method, 0.5)
+    
+    def _assess_validation_quality(self, validation_data: Dict[str, Any]) -> float:
+        """评估验证质量"""
+        validations = validation_data.get("validations", [])
+        if not validations:
+            return 0.5
+        
+        quality_factors = []
+        
+        for validation in validations:
+            # 样本大小质量
+            sample_size = validation.get("sample_size", 0)
+            sample_quality = min(1.0, sample_size / 50)  # 50个样本为满分
+            
+            # 方法严谨性
+            method_rigor = self._evaluate_method_rigor(validation.get("method", ""))
+            
+            # 证据强度
+            evidence_strength = self._evaluate_evidence_strength(validation.get("evidence", {}))
+            
+            # 偏见控制
+            bias_control = self._evaluate_bias_control(validation.get("bias_control", {}))
+            
+            # 综合质量评分
+            validation_quality = (
+                sample_quality * 0.3 +
+                method_rigor * 0.25 +
+                evidence_strength * 0.25 +
+                bias_control * 0.2
+            )
+            
+            quality_factors.append(validation_quality)
+        
+        # 返回平均质量
+        return sum(quality_factors) / len(quality_factors)
+    
+    def _evaluate_method_rigor(self, method: str) -> float:
+        """评估方法严谨性"""
+        rigor_scores = {
+            "付费测试": 0.95,
+            "用户访谈": 0.9,
+            "原型测试": 0.85,
+            "专家评估": 0.8,
+            "市场调研": 0.75,
+            "竞品分析": 0.7,
+            "问卷调研": 0.65,
+            "假设验证实验": 0.6
+        }
+        return rigor_scores.get(method, 0.5)
+    
+    def _evaluate_evidence_strength(self, evidence: Dict[str, Any]) -> float:
+        """评估证据强度"""
+        if not evidence:
+            return 0.3
+        
+        # 证据类型评分
+        evidence_types = evidence.get("types", [])
+        type_scores = {
+            "quantitative_data": 0.9,
+            "behavioral_data": 0.85,
+            "interview_quotes": 0.8,
+            "survey_results": 0.75,
+            "expert_opinions": 0.7,
+            "anecdotal_evidence": 0.5
+        }
+        
+        if evidence_types:
+            avg_type_score = sum(type_scores.get(t, 0.5) for t in evidence_types) / len(evidence_types)
+        else:
+            avg_type_score = 0.5
+        
+        # 证据一致性
+        consistency = evidence.get("consistency", 0.5)
+        
+        # 证据完整性
+        completeness = evidence.get("completeness", 0.5)
+        
+        return (avg_type_score * 0.5 + consistency * 0.3 + completeness * 0.2)
+    
+    def _evaluate_bias_control(self, bias_control: Dict[str, Any]) -> float:
+        """评估偏见控制"""
+        if not bias_control:
+            return 0.5
+        
+        # 检查是否控制了常见偏见
+        controlled_biases = bias_control.get("controlled_biases", [])
+        bias_types = [
+            "confirmation_bias",
+            "selection_bias", 
+            "response_bias",
+            "interviewer_bias",
+            "survivorship_bias"
+        ]
+        
+        control_ratio = len(controlled_biases) / len(bias_types)
+        
+        # 控制方法质量
+        control_quality = bias_control.get("control_quality", 0.5)
+        
+        return (control_ratio * 0.6 + control_quality * 0.4)
+    
+    def _calculate_sample_adjustment(self, validation_data: Dict[str, Any]) -> float:
+        """计算样本大小调整系数"""
+        validations = validation_data.get("validations", [])
+        if not validations:
+            return 0.5
+        
+        total_samples = sum(v.get("sample_size", 0) for v in validations)
+        
+        # 样本大小调整曲线
+        if total_samples >= 100:
+            return 1.0
+        elif total_samples >= 50:
+            return 0.9
+        elif total_samples >= 20:
+            return 0.8
+        elif total_samples >= 10:
+            return 0.7
+        elif total_samples >= 5:
+            return 0.6
+        else:
+            return 0.5
+    
+    def _calculate_time_adjustment(self, validation_data: Dict[str, Any]) -> float:
+        """计算时间衰减调整系数"""
+        validations = validation_data.get("validations", [])
+        if not validations:
+            return 1.0
+        
+        # 获取最新验证的时间
+        latest_validation = max(validations, key=lambda x: x.get("timestamp", ""))
+        latest_time_str = latest_validation.get("timestamp", "")
+        
+        if not latest_time_str:
+            return 0.8
+        
+        try:
+            latest_time = datetime.fromisoformat(latest_time_str.replace('Z', '+00:00'))
+            days_ago = (datetime.now() - latest_time).days
+            
+            # 时间衰减函数
+            if days_ago <= 7:
+                return 1.0
+            elif days_ago <= 30:
+                return 0.95
+            elif days_ago <= 90:
+                return 0.9
+            elif days_ago <= 180:
+                return 0.85
+            else:
+                return 0.8
+        except:
+            return 0.8
+    
+    def _calculate_confidence(self, validation_data: Dict[str, Any], quality_score: float) -> ScoreConfidence:
+        """计算评分置信度"""
+        validations = validation_data.get("validations", [])
+        validation_count = len(validations)
+        
+        # 基于验证数量和质量计算置信度
+        if validation_count >= 5 and quality_score >= 0.8:
+            return ScoreConfidence.HIGH
+        elif validation_count >= 3 and quality_score >= 0.6:
+            return ScoreConfidence.MEDIUM
+        else:
+            return ScoreConfidence.LOW
+    
+    # ==================== 风险预警系统 ====================
+    
+    def identify_critical_risks(
+        self, 
+        hypothesis_scores: Dict[HypothesisLayer, Dict[str, Any]], 
+        startup_type: StartupType = StartupType.UNKNOWN
+    ) -> List[Dict[str, Any]]:
+        """识别关键风险点"""
+        
+        risk_signals = []
+        
+        # 单点风险检测
+        for layer, hypotheses in hypothesis_scores.items():
+            for hypothesis, score_data in hypotheses.items():
+                score = score_data.get("score", 0) if isinstance(score_data, dict) else score_data
+                threshold = self.risk_thresholds.get(layer.value, {}).get(hypothesis, 50)
+                
+                if score < threshold:
+                    risk_signal = self._generate_risk_signal(
+                        layer, hypothesis, score, threshold, startup_type
+                    )
+                    risk_signals.append(risk_signal)
+        
+        # 组合风险检测
+        combination_risks = self._detect_combination_risks(hypothesis_scores, startup_type)
+        risk_signals.extend(combination_risks)
+        
+        # 趋势风险检测
+        trend_risks = self._detect_trend_risks(hypothesis_scores)
+        risk_signals.extend(trend_risks)
+        
+        # 风险优先级排序
+        return self._prioritize_risks(risk_signals)
+    
+    def _generate_risk_signal(
+        self, 
+        layer: HypothesisLayer, 
+        hypothesis: str, 
+        score: int, 
+        threshold: int,
+        startup_type: StartupType
+    ) -> Dict[str, Any]:
+        """生成具体的风险信号"""
+        
+        # 风险模板库
+        risk_templates = {
+            HypothesisLayer.NEED: {
+                "痛点存在假设": {
+                    "risk_type": "伪需求风险",
+                    "description": "用户痛点验证不充分，存在伪需求可能",
+                    "impact": "高",
+                    "urgency": "高",
+                    "mitigation": "立即进行深度用户访谈，验证痛点真实性"
+                },
+                "痛点强度假设": {
+                    "risk_type": "需求强度风险",
+                    "description": "用户痛点强度不足，可能影响付费意愿",
+                    "impact": "中",
+                    "urgency": "中",
+                    "mitigation": "通过行为观察验证用户对问题的重视程度"
+                },
+                "解决方案有效假设": {
+                    "risk_type": "方案匹配风险",
+                    "description": "解决方案与用户需求匹配度不高",
+                    "impact": "高",
+                    "urgency": "高",
+                    "mitigation": "开发MVP进行用户测试，收集反馈优化方案"
+                }
+            },
+            HypothesisLayer.MARKET: {
+                "市场规模假设": {
+                    "risk_type": "市场规模风险",
+                    "description": "目标市场规模可能不足以支撑业务发展",
+                    "impact": "高",
+                    "urgency": "中",
+                    "mitigation": "重新评估市场边界，寻找相邻市场机会"
+                },
+                "用户获取假设": {
+                    "risk_type": "获客困难风险",
+                    "description": "用户获取成本过高或渠道不畅",
+                    "impact": "高",
+                    "urgency": "高",
+                    "mitigation": "测试多种获客渠道，优化获客成本结构"
+                }
+            },
+            HypothesisLayer.BUSINESS: {
+                "付费意愿假设": {
+                    "risk_type": "商业化风险",
+                    "description": "用户付费意愿不明确，商业化困难",
+                    "impact": "高",
+                    "urgency": "中",
+                    "mitigation": "设计付费测试，验证用户真实付费意愿"
+                },
+                "定价合理假设": {
+                    "risk_type": "定价策略风险",
+                    "description": "定价策略可能不符合用户心理预期",
+                    "impact": "中",
+                    "urgency": "中",
+                    "mitigation": "进行定价敏感性测试，找到最优价格点"
+                }
+            },
+            HypothesisLayer.EXECUTION: {
+                "技术可行假设": {
+                    "risk_type": "技术实现风险",
+                    "description": "技术实现难度或成本超出预期",
+                    "impact": "高",
+                    "urgency": "高",
+                    "mitigation": "进行技术可行性分析，制定备选技术方案"
+                },
+                "团队能力假设": {
+                    "risk_type": "团队能力风险",
+                    "description": "团队能力不足以支撑项目执行",
+                    "impact": "中",
+                    "urgency": "中",
+                    "mitigation": "评估团队技能缺口，制定人才招聘或培训计划"
+                },
+                "资源充足假设": {
+                    "risk_type": "资源不足风险",
+                    "description": "资金或其他资源可能不足以支撑到下一里程碑",
+                    "impact": "高",
+                    "urgency": "高",
+                    "mitigation": "重新评估资源需求，寻找资源获取方案"
+                }
+            }
+        }
+        
+        # 获取风险模板
+        template = risk_templates.get(layer, {}).get(hypothesis, {
+            "risk_type": "未知风险",
+            "description": "需要关注的风险点",
+            "impact": "中",
+            "urgency": "中",
+            "mitigation": "进行进一步分析和验证"
+        })
+        
+        # 根据创业类型调整风险描述
+        adjusted_template = self._adjust_risk_for_startup_type(template, startup_type, layer)
+        
+        return {
+            "risk_id": f"{layer.value}_{hypothesis}_{int(time.time())}",
+            "layer": layer.value,
+            "hypothesis": hypothesis,
+            "risk_type": adjusted_template["risk_type"],
+            "description": adjusted_template["description"],
+            "current_score": score,
+            "threshold": threshold,
+            "gap": threshold - score,
+            "impact_level": adjusted_template["impact"],
+            "urgency_level": adjusted_template["urgency"],
+            "suggested_mitigation": adjusted_template["mitigation"],
+            "detected_at": datetime.now().isoformat()
+        }
+    
+    def _adjust_risk_for_startup_type(
+        self, 
+        template: Dict[str, str], 
+        startup_type: StartupType, 
+        layer: HypothesisLayer
+    ) -> Dict[str, str]:
+        """根据创业类型调整风险描述"""
+        
+        adjustments = {
+            StartupType.PAIN_DRIVEN: {
+                HypothesisLayer.EXECUTION: {
+                    "urgency_boost": True,
+                    "description_suffix": "（痛点驱动创业容易低估技术实现难度）"
+                }
+            },
+            StartupType.TECH_DRIVEN: {
+                HypothesisLayer.NEED: {
+                    "urgency_boost": True,
+                    "description_suffix": "（技术驱动创业容易高估市场需求）"
+                },
+                HypothesisLayer.MARKET: {
+                    "urgency_boost": True,
+                    "description_suffix": "（需要重点验证技术优势的市场价值）"
+                }
+            },
+            StartupType.BUSINESS_MODEL_DRIVEN: {
+                HypothesisLayer.EXECUTION: {
+                    "urgency_boost": True,
+                    "description_suffix": "（商业模式创新执行复杂度通常较高）"
+                },
+                HypothesisLayer.BUSINESS: {
+                    "urgency_boost": True,
+                    "description_suffix": "（需要验证多方利益相关者的协同）"
+                }
+            }
+        }
+        
+        adjustment = adjustments.get(startup_type, {}).get(layer, {})
+        
+        adjusted_template = template.copy()
+        
+        if adjustment.get("urgency_boost") and template["urgency"] == "中":
+            adjusted_template["urgency"] = "高"
+        
+        if adjustment.get("description_suffix"):
+            adjusted_template["description"] += adjustment["description_suffix"]
+        
+        return adjusted_template
+    
+    def _detect_combination_risks(
+        self, 
+        hypothesis_scores: Dict[HypothesisLayer, Dict[str, Any]], 
+        startup_type: StartupType
+    ) -> List[Dict[str, Any]]:
+        """检测组合风险"""
+        
+        combination_risks = []
+        
+        # 计算各层平均分
+        layer_averages = {}
+        for layer, hypotheses in hypothesis_scores.items():
+            if hypotheses:
+                scores = [
+                    (h.get("score", 0) if isinstance(h, dict) else h) 
+                    for h in hypotheses.values()
+                ]
+                layer_averages[layer] = sum(scores) / len(scores)
+            else:
+                layer_averages[layer] = 0
+        
+        # 检测特定组合风险
+        need_score = layer_averages.get(HypothesisLayer.NEED, 0)
+        market_score = layer_averages.get(HypothesisLayer.MARKET, 0)
+        business_score = layer_averages.get(HypothesisLayer.BUSINESS, 0)
+        execution_score = layer_averages.get(HypothesisLayer.EXECUTION, 0)
+        
+        # 需求-市场不匹配风险
+        if need_score < 60 and market_score < 60:
+            combination_risks.append({
+                "risk_id": f"combination_need_market_{int(time.time())}",
+                "risk_type": "需求-市场不匹配风险",
+                "description": "需求验证和市场验证都不充分，存在产品-市场匹配风险",
+                "layers": ["need", "market"],
+                "impact_level": "高",
+                "urgency_level": "高",
+                "suggested_mitigation": "优先进行用户需求和市场机会的联合验证"
+            })
+        
+        # 商业化-执行双重风险
+        if business_score < 50 and execution_score < 50:
+            combination_risks.append({
+                "risk_id": f"combination_business_execution_{int(time.time())}",
+                "risk_type": "商业化-执行双重风险",
+                "description": "商业模式和执行能力都存在问题，项目成功概率较低",
+                "layers": ["business", "execution"],
+                "impact_level": "高",
+                "urgency_level": "高",
+                "suggested_mitigation": "重新评估项目可行性，考虑调整策略或寻求外部支持"
+            })
+        
+        # 技术驱动特有风险
+        if startup_type == StartupType.TECH_DRIVEN and need_score < 50 and business_score < 50:
+            combination_risks.append({
+                "risk_id": f"tech_driven_commercialization_{int(time.time())}",
+                "risk_type": "技术商业化风险",
+                "description": "技术优势未能转化为明确的用户需求和商业价值",
+                "layers": ["need", "business"],
+                "impact_level": "高",
+                "urgency_level": "高",
+                "suggested_mitigation": "重点验证技术优势的用户价值和商业化路径"
+            })
+        
+        return combination_risks
+    
+    def _detect_trend_risks(self, hypothesis_scores: Dict[HypothesisLayer, Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """检测趋势风险"""
+        
+        trend_risks = []
+        
+        # 检查验证历史中的趋势
+        if len(self.validation_history) >= 3:
+            recent_validations = self.validation_history[-3:]
+            
+            # 检测分数下降趋势
+            for layer in HypothesisLayer:
+                layer_scores = []
+                for validation in recent_validations:
+                    layer_data = validation.get("scores", {}).get(layer.value, {})
+                    if layer_data:
+                        avg_score = sum(layer_data.values()) / len(layer_data)
+                        layer_scores.append(avg_score)
+                
+                if len(layer_scores) >= 3:
+                    # 检查是否连续下降
+                    if layer_scores[-1] < layer_scores[-2] < layer_scores[-3]:
+                        trend_risks.append({
+                            "risk_id": f"trend_decline_{layer.value}_{int(time.time())}",
+                            "risk_type": "验证趋势恶化",
+                            "description": f"{layer.value}层假设验证分数呈下降趋势",
+                            "layer": layer.value,
+                            "trend": "下降",
+                            "impact_level": "中",
+                            "urgency_level": "中",
+                            "suggested_mitigation": f"重新审视{layer.value}层的验证方法和假设设定"
+                        })
+        
+        return trend_risks
+    
+    def _prioritize_risks(self, risk_signals: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """风险优先级排序"""
+        
+        def risk_priority_score(risk):
+            impact_scores = {"低": 1, "中": 2, "高": 3, "critical": 4}
+            urgency_scores = {"低": 1, "中": 2, "高": 3, "critical": 4}
+            
+            impact = impact_scores.get(risk.get("impact_level", "中"), 2)
+            urgency = urgency_scores.get(risk.get("urgency_level", "中"), 2)
+            
+            # 优先级 = 影响 * 紧急程度 + 分数差距权重
+            gap = risk.get("gap", 0)
+            gap_weight = min(gap / 50, 1.0)  # 标准化差距权重
+            
+            return impact * urgency + gap_weight
+        
+        # 按优先级排序
+        sorted_risks = sorted(risk_signals, key=risk_priority_score, reverse=True)
+        
+        # 添加优先级标记
+        for i, risk in enumerate(sorted_risks):
+            if i < 3:
+                risk["priority"] = "高"
+            elif i < 6:
+                risk["priority"] = "中"
+            else:
+                risk["priority"] = "低"
+        
+        return sorted_risks
+    
+    # =================== 动态权重调整系统 ====================
+    
+    def calculate_dynamic_weights(
+        self, 
+        startup_type: StartupType, 
+        project_stage: str = "early",
+        validation_depth: Optional[Dict[str, float]] = None
+    ) -> Dict[str, float]:
+        """计算动态权重"""
+        
+        # 基础权重（来自创业引导智能体）
+        base_weights = self._get_base_weights(startup_type, project_stage)
+        
+        # 验证深度调整
+        if validation_depth:
+            adjusted_weights = self._adjust_weights_by_validation_depth(
+                base_weights, validation_depth
+            )
+        else:
+            adjusted_weights = base_weights
+        
+        # 风险状态调整
+        risk_adjusted_weights = self._adjust_weights_by_risk_state(
+            adjusted_weights, startup_type
+        )
+        
+        return risk_adjusted_weights
+    
+    def _get_base_weights(self, startup_type: StartupType, stage: str) -> Dict[str, float]:
+        """获取基础权重"""
+        weights_map = {
+            StartupType.PAIN_DRIVEN: {
+                "early": {"need": 0.4, "market": 0.3, "business": 0.2, "execution": 0.1},
+                "validation": {"need": 0.3, "market": 0.35, "business": 0.25, "execution": 0.1},
+                "execution": {"need": 0.2, "market": 0.25, "business": 0.3, "execution": 0.25}
+            },
+            StartupType.TECH_DRIVEN: {
+                "early": {"need": 0.45, "market": 0.25, "business": 0.15, "execution": 0.15},
+                "validation": {"need": 0.3, "market": 0.35, "business": 0.2, "execution": 0.15},
+                "execution": {"need": 0.2, "market": 0.25, "business": 0.3, "execution": 0.25}
+            },
+            StartupType.BUSINESS_MODEL_DRIVEN: {
+                "early": {"need": 0.15, "market": 0.25, "business": 0.45, "execution": 0.15},
+                "validation": {"need": 0.15, "market": 0.3, "business": 0.35, "execution": 0.2},
+                "execution": {"need": 0.15, "market": 0.25, "business": 0.3, "execution": 0.3}
+            },
+            StartupType.UNKNOWN: {
+                "early": {"need": 0.3, "market": 0.3, "business": 0.25, "execution": 0.15},
+                "validation": {"need": 0.25, "market": 0.3, "business": 0.3, "execution": 0.15},
+                "execution": {"need": 0.2, "market": 0.25, "business": 0.3, "execution": 0.25}
+            }
+        }
+        
+        return weights_map.get(startup_type, weights_map[StartupType.UNKNOWN]).get(
+            stage, weights_map[StartupType.UNKNOWN]["early"]
+        )
+    
+    def _adjust_weights_by_validation_depth(
+        self, 
+        base_weights: Dict[str, float], 
+        validation_depth: Dict[str, float]
+    ) -> Dict[str, float]:
+        """根据验证深度调整权重"""
+        
+        adjusted_weights = base_weights.copy()
+        
+        # 如果某层验证深度不足，增加其权重
+        for layer, depth in validation_depth.items():
+            if depth < 0.3:  # 验证深度不足
+                # 增加该层权重
+                boost = (0.3 - depth) * 0.5
+                adjusted_weights[layer] = min(0.6, adjusted_weights.get(layer, 0) + boost)
+        
+        # 重新标准化权重
+        total_weight = sum(adjusted_weights.values())
+        if total_weight > 0:
+            adjusted_weights = {k: v / total_weight for k, v in adjusted_weights.items()}
+        
+        return adjusted_weights
+    
+    def _adjust_weights_by_risk_state(
+        self, 
+        weights: Dict[str, float], 
+        startup_type: StartupType
+    ) -> Dict[str, float]:
+        """根据风险状态调整权重"""
+        
+        adjusted_weights = weights.copy()
+        
+        # 如果有高风险层，增加其权重
+        for risk in self.active_risks:
+            if risk.get("impact_level") == "高" and risk.get("urgency_level") == "高":
+                layer = risk.get("layer")
+                if layer in adjusted_weights:
+                    # 高风险层权重增加
+                    boost = 0.1
+                    adjusted_weights[layer] = min(0.7, adjusted_weights[layer] + boost)
+        
+        # 重新标准化
+        total_weight = sum(adjusted_weights.values())
+        if total_weight > 0:
+            adjusted_weights = {k: v / total_weight for k, v in adjusted_weights.items()}
+        
+        return adjusted_weights
+    
+    def calculate_overall_score(
+        self, 
+        hypothesis_scores: Dict[HypothesisLayer, Dict[str, Any]], 
+        startup_type: StartupType,
+        project_stage: str = "early"
+    ) -> Dict[str, Any]:
+        """计算综合评分"""
+        
+        # 计算各层平均分
+        layer_scores = {}
+        layer_confidence = {}
+        
+        for layer, hypotheses in hypothesis_scores.items():
+            if hypotheses:
+                scores = []
+                confidences = []
+                
+                for hypothesis_data in hypotheses.values():
+                    if isinstance(hypothesis_data, dict):
+                        scores.append(hypothesis_data.get("score", 0))
+                        conf = hypothesis_data.get("confidence", "low")
+                        conf_value = {"low": 0.3, "medium": 0.6, "high": 0.9}.get(conf, 0.3)
+                        confidences.append(conf_value)
+                    else:
+                        scores.append(hypothesis_data)
+                        confidences.append(0.5)
+                
+                layer_scores[layer.value] = sum(scores) / len(scores) if scores else 0
+                layer_confidence[layer.value] = sum(confidences) / len(confidences) if confidences else 0.5
+            else:
+                layer_scores[layer.value] = 0
+                layer_confidence[layer.value] = 0.3
+        
+        # 获取动态权重
+        validation_depth = self._calculate_validation_depth(hypothesis_scores)
+        weights = self.calculate_dynamic_weights(startup_type, project_stage, validation_depth)
+        
+        # 计算加权总分
+        weighted_score = sum(
+            layer_scores.get(layer, 0) * weight 
+            for layer, weight in weights.items()
+        )
+        
+        # 计算综合置信度
+        overall_confidence = sum(
+            layer_confidence.get(layer, 0.3) * weight 
+            for layer, weight in weights.items()
+        )
+        
+        # 风险评估
+        risks = self.identify_critical_risks(hypothesis_scores, startup_type)
+        high_risk_count = len([r for r in risks if r.get("impact_level") == "高"])
+        
+        # 综合评级
+        overall_grade = self._calculate_overall_grade(
+            weighted_score, overall_confidence, high_risk_count
+        )
+        
+        return {
+            "overall_score": int(weighted_score),
+            "overall_grade": overall_grade,
+            "overall_confidence": overall_confidence,
+            "layer_scores": {k: int(v) for k, v in layer_scores.items()},
+            "layer_confidence": layer_confidence,
+            "weights": weights,
+            "validation_depth": validation_depth,
+            "risk_summary": {
+                "total_risks": len(risks),
+                "high_risk_count": high_risk_count,
+                "critical_risks": [r for r in risks[:3]]  # 前3个最高优先级风险
+            },
+            "calculated_at": datetime.now().isoformat()
+        }
+    
+    def _calculate_validation_depth(
+        self, 
+        hypothesis_scores: Dict[HypothesisLayer, Dict[str, Any]]
+    ) -> Dict[str, float]:
+        """计算验证深度"""
+        
+        validation_depth = {}
+        
+        for layer, hypotheses in hypothesis_scores.items():
+            if not hypotheses:
+                validation_depth[layer.value] = 0.0
+                continue
+            
+            total_validations = 0
+            total_hypotheses = len(hypotheses)
+            
+            for hypothesis_data in hypotheses.values():
+                if isinstance(hypothesis_data, dict):
+                    validation_count = hypothesis_data.get("validation_count", 0)
+                    total_validations += validation_count
+            
+            # 验证深度 = 平均每个假设的验证次数 / 理想验证次数
+            avg_validations = total_validations / total_hypotheses if total_hypotheses > 0 else 0
+            depth = min(1.0, avg_validations / 3)  # 3次验证为满分
+            validation_depth[layer.value] = depth
+        
+        return validation_depth
+    
+    def _calculate_overall_grade(
+        self, 
+        score: float, 
+        confidence: float, 
+        high_risk_count: int
+    ) -> str:
+        """计算综合评级"""
+        
+        # 基础评级
+        if score >= 80:
+            base_grade = "A"
+        elif score >= 70:
+            base_grade = "B"
+        elif score >= 60:
+            base_grade = "C"
+        elif score >= 50:
+            base_grade = "D"
+        else:
+            base_grade = "F"
+        
+        # 置信度调整
+        if confidence < 0.5:
+            # 低置信度降级
+            grade_map = {"A": "B", "B": "C", "C": "D", "D": "F", "F": "F"}
+            base_grade = grade_map.get(base_grade, "F")
+        
+        # 高风险调整
+        if high_risk_count >= 3:
+            # 高风险过多降级
+            grade_map = {"A": "C", "B": "D", "C": "F", "D": "F", "F": "F"}
+            base_grade = grade_map.get(base_grade, "F")
+        elif high_risk_count >= 2:
+            grade_map = {"A": "B", "B": "C", "C": "D", "D": "F", "F": "F"}
+            base_grade = grade_map.get(base_grade, "F")
+        
+        return base_grade   
+ # ==================== 双智能体协作机制 ====================
+    
+    def receive_collaboration_signal(self, signal: Dict[str, Any]) -> Dict[str, Any]:
+        """接收来自创业引导智能体的协作信号"""
+        
+        # 在单独模式下不处理协作信号
+        if self.collaboration_mode != "dual_agent":
+            logger.debug(f"[评分智能体] 单独模式，跳过协作信号接收: {signal.get('signal_type')}")
+            return {
+                "status": "signal_ignored",
+                "reason": "single_agent_mode"
+            }
+        
+        signal_type = signal.get("signal_type")
+        timestamp = signal.get("timestamp", datetime.now())
+        
+        # 记录协作信号
+        self.collaboration_signals.append({
+            "signal": signal,
+            "received_at": datetime.now().isoformat(),
+            "processed": False
+        })
+        
+        response = {"status": "received", "feedback": None}
+        
+        if signal_type == "hypothesis_formed":
+            response = self._handle_hypothesis_formed_signal(signal)
+        elif signal_type == "validation_started":
+            response = self._handle_validation_started_signal(signal)
+        elif signal_type == "validation_completed":
+            response = self._handle_validation_completed_signal(signal)
+        elif signal_type == "learning_extracted":
+            response = self._handle_learning_extracted_signal(signal)
+        elif signal_type == "user_confusion_detected":
+            response = self._handle_user_confusion_signal(signal)
+        
+        # 标记信号已处理
+        if self.collaboration_signals:
+            self.collaboration_signals[-1]["processed"] = True
+        
+        return response
+    
+    def _handle_hypothesis_formed_signal(self, signal: Dict[str, Any]) -> Dict[str, Any]:
+        """处理假设形成信号"""
+        
+        hypothesis_content = signal.get("hypothesis_content", "")
+        hypothesis_layer = signal.get("hypothesis_layer", "")
+        
+        # 检查假设是否足够具体和可验证
+        specificity_score = self._assess_hypothesis_specificity(hypothesis_content)
+        
+        if specificity_score < 0.6:
+            return {
+                "status": "needs_clarification",
+                "feedback": {
+                    "type": "clarification_needed",
+                    "message": "这个假设需要更具体的定义才能有效验证",
+                    "suggestions": [
+                        "明确假设的具体条件和边界",
+                        "定义可测量的成功标准",
+                        "指定验证的目标群体"
+                    ]
+                }
+            }
+        
+        # 注册假设到追踪系统
+        layer_enum = self._string_to_layer_enum(hypothesis_layer)
+        if layer_enum and layer_enum not in self.hypothesis_scores:
+            self.hypothesis_scores[layer_enum] = {}
+        
+        return {
+            "status": "hypothesis_registered",
+            "feedback": {
+                "type": "registration_success",
+                "message": "假设已注册到评分系统",
+                "tracking_id": f"{hypothesis_layer}_{int(time.time())}"
+            }
+        }
+    
+    def _handle_validation_started_signal(self, signal: Dict[str, Any]) -> Dict[str, Any]:
+        """处理验证开始信号"""
+        
+        hypothesis_id = signal.get("hypothesis_id", "")
+        validation_method = signal.get("validation_method", "")
+        
+        # 记录验证开始
+        validation_record = {
+            "hypothesis_id": hypothesis_id,
+            "method": validation_method,
+            "started_at": datetime.now().isoformat(),
+            "status": "in_progress"
+        }
+        
+        # 添加到验证历史
+        if not hasattr(self, 'active_validations'):
+            self.active_validations = []
+        self.active_validations.append(validation_record)
+        
+        # 提供验证指导建议
+        validation_guidance = self._get_validation_guidance(validation_method)
+        
+        return {
+            "status": "validation_tracking_started",
+            "feedback": {
+                "type": "validation_guidance",
+                "message": f"开始跟踪验证: {validation_method}",
+                "guidance": validation_guidance,
+                "tracking_id": validation_record.get("started_at", "")
+            }
+        }
+    
+    def _handle_validation_completed_signal(self, signal: Dict[str, Any]) -> Dict[str, Any]:
+        """处理验证完成信号"""
+        
+        hypothesis_id = signal.get("hypothesis_id", "")
+        validation_data = signal.get("validation_data", {})
+        
+        # 评估验证质量
+        quality_assessment = self._assess_validation_quality(validation_data)
+        
+        if quality_assessment < 0.6:
+            return {
+                "status": "quality_improvement_needed",
+                "feedback": {
+                    "type": "quality_feedback",
+                    "current_quality": quality_assessment,
+                    "suggestions": [
+                        "增加样本大小以提高可信度",
+                        "使用更严谨的验证方法",
+                        "控制潜在的验证偏见"
+                    ]
+                }
+            }
+        
+        # 更新假设评分
+        self._update_hypothesis_score_from_validation(hypothesis_id, validation_data)
+        
+        return {
+            "status": "validation_processed",
+            "feedback": {
+                "type": "score_updated",
+                "message": "假设评分已更新",
+                "quality_score": quality_assessment
+            }
+        }
+    
+    def _handle_learning_extracted_signal(self, signal: Dict[str, Any]) -> Dict[str, Any]:
+        """处理学习提取信号"""
+        
+        learning_data = signal.get("learning_data", {})
+        hypothesis_id = signal.get("hypothesis_id", "")
+        
+        # 分析学习内容的质量和相关性
+        learning_quality = self._assess_learning_quality(learning_data)
+        
+        # 更新假设的学习状态
+        if hypothesis_id and learning_quality > 0.5:
+            self._update_hypothesis_learning(hypothesis_id, learning_data)
+            
+            # 检查是否需要调整评分权重
+            weight_adjustment = self._calculate_weight_adjustment(learning_data)
+            if weight_adjustment:
+                self._apply_weight_adjustment(weight_adjustment)
+        
+        return {
+            "status": "learning_processed",
+            "feedback": {
+                "type": "learning_integration",
+                "message": "学习内容已整合到评分系统",
+                "quality_score": learning_quality,
+                "weight_adjusted": bool(weight_adjustment) if 'weight_adjustment' in locals() else False
+            }
+        }
+    
+    def _handle_user_confusion_signal(self, signal: Dict[str, Any]) -> Dict[str, Any]:
+        """处理用户困惑信号"""
+        
+        confusion_context = signal.get("context", {})
+        
+        # 分析当前评分状态，提供澄清建议
+        current_scores = self.get_current_scoring_summary()
+        
+        # 识别可能导致困惑的因素
+        confusion_factors = []
+        
+        if current_scores.get("overall_score", 0) < 50:
+            confusion_factors.append("项目整体评分较低，可能需要重新审视核心假设")
+        
+        if len(self.active_risks) > 3:
+            confusion_factors.append("存在多个高风险点，建议优先解决最关键的风险")
+        
+        return {
+            "status": "confusion_analysis_ready",
+            "feedback": {
+                "type": "clarification_suggestions",
+                "confusion_factors": confusion_factors,
+                "recommended_focus": self._recommend_focus_areas(current_scores)
+            }
+        }
+    
+    def send_collaboration_signal(self, signal_type: str, data: Dict[str, Any]) -> Dict[str, Any]:
+        """向创业引导智能体发送协作信号"""
+        
+        # 在单独模式下不发送协作信号
+        if self.collaboration_mode != "dual_agent":
+            logger.debug(f"[评分智能体] 单独模式，跳过协作信号发送: {signal_type}")
+            return {
+                "status": "signal_skipped",
+                "reason": "single_agent_mode",
+                "signal_type": signal_type
+            }
+        
+        signal = {
+            "signal_type": signal_type,
+            "data": data,
+            "sender": self.name,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+        # 记录发送的信号
+        self.collaboration_signals.append({
+            "signal": signal,
+            "sent_at": datetime.now().isoformat(),
+            "type": "outgoing"
+        })
+        
+        return signal
+    
+    def check_risk_alerts(self, hypothesis_scores: Dict[HypothesisLayer, Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+        """检查是否需要发送风险预警"""
+        
+        risks = self.identify_critical_risks(hypothesis_scores)
+        critical_risks = [r for r in risks if r.get("impact_level") == "高" and r.get("urgency_level") == "高"]
+        
+        if critical_risks:
+            return self.send_collaboration_signal("risk_alert", {
+                "critical_risks": critical_risks,
+                "urgency_level": "高",
+                "suggested_actions": [r.get("suggested_mitigation") for r in critical_risks[:3]]
+            })
+        
+        return None
+    
+    def assess_display_readiness(
+        self, 
+        validation_state: Dict[str, Any], 
+        conversation_context: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """评估评分展示就绪度"""
+        
+        # 计算验证完整度
+        total_hypotheses = sum(len(h) for h in self.hypothesis_scores.values())
+        validated_hypotheses = sum(
+            len([h for h in hypotheses.values() if isinstance(h, dict) and h.get("validation_count", 0) > 0])
+            for hypotheses in self.hypothesis_scores.values()
+        )
+        
+        completeness = validated_hypotheses / total_hypotheses if total_hypotheses > 0 else 0
+        
+        # 检查是否有重要洞察
+        has_significant_insights = (
+            len(self.active_risks) > 0 or 
+            completeness > 0.3 or
+            any(
+                isinstance(h, dict) and h.get("score", 0) > 80 
+                for hypotheses in self.hypothesis_scores.values() 
+                for h in hypotheses.values()
+            )
+        )
+        
+        return {
+            "overall_completeness": completeness,
+            "has_significant_insights": has_significant_insights,
+            "validated_count": validated_hypotheses,
+            "total_count": total_hypotheses,
+            "ready_for_display": completeness > self.scoring_config["display_readiness_threshold"]
+        }
+    
+    # ==================== LangGraph接口实现 ====================
+    
+    async def extract_parameters_from_state(self, state: ConversationState) -> Dict[str, Any]:
+        """从对话状态中提取参数"""
+        
+        # 获取创业引导智能体的结果
+        agent_results = state.get("agent_results", {})
+        guidance_result = agent_results.get("entrepreneurship_guidance_agent", {})
+        
+        # 提取假设验证数据
+        hypothesis_layers = guidance_result.get("hypothesis_layers", {})
+        startup_type_str = guidance_result.get("startup_type", "unknown")
+        
+        try:
+            startup_type = StartupType(startup_type_str)
+        except ValueError:
+            startup_type = StartupType.UNKNOWN
+        
+        # 如果没有创业引导智能体的结果，尝试从用户查询中识别创业类型
+        if not hypothesis_layers and state.get("user_query"):
+            user_query = state.get("user_query", "")
+            # 这里可以调用创业引导智能体的类型识别方法
+            # 但为了避免循环依赖，我们使用简化的识别逻辑
+            startup_type_str = self._detect_startup_type_simple(user_query)
+        
+        parameters = {
+            "hypothesis_layers": hypothesis_layers,
+            "startup_type": startup_type_str,
+            "project_stage": state.get("project_stage", "early"),
+            "validation_history": state.get("validation_history", []),
+            "user_context": {
+                "user_query": state.get("user_query", ""),
+                "project_info": state.get("project_info", {})
+            }
+        }
+        
+        return parameters
+    
+    def _detect_startup_type_simple(self, user_query: str) -> str:
+        """简化的创业类型识别（避免循环依赖）"""
+        user_input_lower = user_query.lower()
+        
+        # 痛点驱动关键词
+        pain_keywords = ["问题", "困扰", "痛点", "不方便", "麻烦", "解决", "改善", "优化"]
+        # 技术驱动关键词  
+        tech_keywords = ["技术", "算法", "ai", "人工智能", "开发了", "研发", "创新技术"]
+        # 商业模式驱动关键词
+        model_keywords = ["模式", "平台", "生态", "网络效应", "共享", "连接"]
+        
+        pain_score = sum(1 for keyword in pain_keywords if keyword in user_input_lower)
+        tech_score = sum(1 for keyword in tech_keywords if keyword in user_input_lower)
+        model_score = sum(1 for keyword in model_keywords if keyword in user_input_lower)
+        
+        max_score = max(pain_score, tech_score, model_score)
+        if max_score == 0:
+            return "unknown"
+        elif pain_score == max_score:
+            return "pain_driven"
+        elif tech_score == max_score:
+            return "tech_driven"
+        else:
+            return "business_model_driven"
+    
+    async def execute(self, parameters: Dict[str, Any]) -> Dict[str, Any]:
+        """执行评分分析"""
+        self.log_execution_start("评分分析模式")
+        
+        try:
+            hypothesis_layers = parameters.get("hypothesis_layers", {})
+            startup_type_str = parameters.get("startup_type", "unknown")
+            project_stage = parameters.get("project_stage", "early")
+            
+            try:
+                startup_type = StartupType(startup_type_str)
+            except ValueError:
+                startup_type = StartupType.UNKNOWN
+            
+            logger.info(f"[评分智能体] 开始评分分析: 创业类型={startup_type.value}, 阶段={project_stage}")
+            
+            # 转换假设数据格式
+            converted_scores = self._convert_hypothesis_format(hypothesis_layers)
+            
+            # 计算综合评分
+            scoring_result = self.calculate_overall_score(
+                converted_scores, startup_type, project_stage
+            )
+            
+            # 识别风险
+            risks = self.identify_critical_risks(converted_scores, startup_type)
+            scoring_result["detailed_risks"] = risks
+            
+            # 生成建议
+            recommendations = await self._generate_recommendations(scoring_result, startup_type)
+            scoring_result["recommendations"] = recommendations
+            
+            self.log_execution_complete("评分分析模式", True)
+            return self.create_success_result(scoring_result, "评分分析完成")
+            
+        except Exception as e:
+            logger.error(f"ScoringAgent execution error: {e}")
+            self.log_execution_complete("评分分析模式", False)
+            return self.create_error_result(str(e))
+    
+    async def execute_stream(self, parameters: Dict[str, Any]):
+        """执行评分分析 - 流式版本"""
+        self.log_execution_start("评分分析流式模式")
+        
+        try:
+            # 发送开始事件
+            yield {
+                "type": "scoring_start",
+                "message": "📊 评分智能体开始分析...",
+                "agent": "scoring_agent",
+                "timestamp": datetime.now().isoformat()
+            }
+            
+            # 提取参数
+            hypothesis_layers = parameters.get("hypothesis_layers", {})
+            startup_type_str = parameters.get("startup_type", "unknown")
+            project_stage = parameters.get("project_stage", "early")
+            
+            try:
+                startup_type = StartupType(startup_type_str)
+            except ValueError:
+                startup_type = StartupType.UNKNOWN
+            
+            logger.info(f"[评分智能体] 开始流式评分分析: 创业类型={startup_type.value}, 阶段={project_stage}")
+            
+            # 发送进度事件
+            yield {
+                "type": "progress",
+                "message": "正在计算假设层评分...",
+                "agent": "scoring_agent",
+                "timestamp": datetime.now().isoformat()
+            }
+            
+            # 转换假设数据格式
+            converted_scores = self._convert_hypothesis_format(hypothesis_layers)
+            
+            # 计算综合评分
+            scoring_result = self.calculate_overall_score(
+                converted_scores, startup_type, project_stage
+            )
+            
+            # 发送评分更新事件
+            yield {
+                "type": "scoring_update",
+                "message": "评分计算完成",
+                "agent": "scoring_agent",
+                "data": {
+                    "current_score": scoring_result.get("overall_score", 0),
+                    "current_grade": scoring_result.get("grade", "N/A"),
+                    "layer_scores": scoring_result.get("layer_scores", {}),
+                    "hypotheses_count": len(hypothesis_layers),
+                    "validation_progress": self._calculate_validation_progress(hypothesis_layers)
+                },
+                "timestamp": datetime.now().isoformat()
+            }
+            
+            # 发送进度事件
+            yield {
+                "type": "progress",
+                "message": "正在识别风险点...",
+                "agent": "scoring_agent",
+                "timestamp": datetime.now().isoformat()
+            }
+            
+            # 识别风险
+            risks = self.identify_critical_risks(converted_scores, startup_type)
+            scoring_result["detailed_risks"] = risks
+            
+            # 发送风险预警（如果有高风险）
+            critical_risks = [r for r in risks if r.get("impact_level") == "高"]
+            if critical_risks:
+                for risk in critical_risks[:2]:  # 最多发送2个最关键的风险
+                    yield {
+                        "type": "risk_alert",
+                        "message": risk.get("description", "检测到高风险"),
+                        "agent": "scoring_agent",
+                        "data": {
+                            "risk_type": risk.get("risk_type", "未知风险"),
+                            "level": "high",
+                            "description": risk.get("description", ""),
+                            "mitigation": risk.get("suggested_mitigation", "")
+                        },
+                        "timestamp": datetime.now().isoformat()
+                    }
+            
+            # 发送进度事件
+            yield {
+                "type": "progress",
+                "message": "正在生成智能建议...",
+                "agent": "scoring_agent",
+                "timestamp": datetime.now().isoformat()
+            }
+            
+            # 生成建议
+            recommendations = await self._generate_recommendations(scoring_result, startup_type)
+            scoring_result["recommendations"] = recommendations
+            
+            # 发送评分展示就绪事件
+            yield {
+                "type": "scoring_display_ready",
+                "message": "评分分析完成，结果已准备就绪",
+                "agent": "scoring_agent",
+                "data": {
+                    "scores": {
+                        "total_score": scoring_result.get("overall_score", 0),
+                        "grade": scoring_result.get("grade", "N/A"),
+                        "layer_scores": scoring_result.get("layer_scores", {})
+                    },
+                    "insights": [rec.get("title", "") for rec in recommendations[:3]],
+                    "risk_count": len(risks),
+                    "display_ready": True
+                },
+                "timestamp": datetime.now().isoformat()
+            }
+            
+            # 发送完成事件
+            yield {
+                "type": "scoring_complete",
+                "message": "✅ 评分智能体分析完成",
+                "agent": "scoring_agent",
+                "data": scoring_result,
+                "timestamp": datetime.now().isoformat()
+            }
+            
+            self.log_execution_complete("评分分析流式模式", True)
+            
+        except Exception as e:
+            logger.error(f"ScoringAgent stream execution error: {e}")
+            self.log_execution_complete("评分分析流式模式", False)
+            yield {
+                "type": "error",
+                "error": str(e),
+                "agent": "scoring_agent",
+                "timestamp": datetime.now().isoformat()
+            }
+    
+    def _calculate_validation_progress(self, hypothesis_layers: Dict[str, List[str]]) -> float:
+        """计算验证进度"""
+        if not hypothesis_layers:
+            return 0.0
+        
+        total_hypotheses = sum(len(hypotheses) for hypotheses in hypothesis_layers.values())
+        # 这里简化处理，实际应该检查每个假设的验证状态
+        # 假设有假设就算有一定进度
+        return min(0.8, total_hypotheses * 0.2) if total_hypotheses > 0 else 0.0
+    
+    def _convert_hypothesis_format(self, hypothesis_layers: Dict[str, List[str]]) -> Dict[HypothesisLayer, Dict[str, Any]]:
+        """转换假设数据格式"""
+        
+        converted = {}
+        
+        for layer_name, hypotheses_list in hypothesis_layers.items():
+            try:
+                if layer_name == "need":
+                    layer_enum = HypothesisLayer.NEED
+                elif layer_name == "market":
+                    layer_enum = HypothesisLayer.MARKET
+                elif layer_name == "business":
+                    layer_enum = HypothesisLayer.BUSINESS
+                elif layer_name == "execution":
+                    layer_enum = HypothesisLayer.EXECUTION
+                else:
+                    continue
+                
+                converted[layer_enum] = {}
+                
+                # 为每个假设创建默认评分数据
+                for hypothesis in hypotheses_list:
+                    converted[layer_enum][hypothesis] = {
+                        "score": 50,  # 默认中等分数
+                        "confidence": "low",
+                        "validation_count": 0,
+                        "last_updated": datetime.now().isoformat()
+                    }
+                    
+            except Exception as e:
+                logger.warning(f"转换假设格式时出错: {e}")
+                continue
+        
+        return converted    
+# ==================== 辅助方法 ====================
+    
+    def _assess_hypothesis_specificity(self, hypothesis: str) -> float:
+        """评估假设的具体性"""
+        
+        # 检查假设是否包含具体的可测量元素
+        specificity_indicators = [
+            "用户", "市场", "价格", "时间", "数量", "比例", "成本",
+            "愿意", "能够", "需要", "喜欢", "购买", "使用"
+        ]
+        
+        vague_indicators = [
+            "可能", "也许", "大概", "应该", "一般", "通常", "很多", "大部分"
+        ]
+        
+        specific_count = sum(1 for indicator in specificity_indicators if indicator in hypothesis)
+        vague_count = sum(1 for indicator in vague_indicators if indicator in hypothesis)
+        
+        # 计算具体性分数
+        specificity_score = (specific_count * 0.2) - (vague_count * 0.1)
+        
+        # 检查假设长度（太短或太长都不好）
+        length_score = 1.0 if 20 <= len(hypothesis) <= 100 else 0.5
+        
+        return min(1.0, max(0.0, specificity_score * length_score))
+    
+    def _string_to_layer_enum(self, layer_str: str) -> Optional[HypothesisLayer]:
+        """将字符串转换为假设层枚举"""
+        layer_map = {
+            "need": HypothesisLayer.NEED,
+            "market": HypothesisLayer.MARKET,
+            "business": HypothesisLayer.BUSINESS,
+            "execution": HypothesisLayer.EXECUTION
+        }
+        return layer_map.get(layer_str.lower())
+    
+    def _update_hypothesis_score_from_validation(self, hypothesis_id: str, validation_data: Dict[str, Any]):
+        """从验证数据更新假设评分"""
+        
+        # 解析假设ID
+        parts = hypothesis_id.split("_")
+        if len(parts) < 2:
+            return
+        
+        layer_str = parts[0]
+        layer_enum = self._string_to_layer_enum(layer_str)
+        
+        if not layer_enum or layer_enum not in self.hypothesis_scores:
+            return
+        
+        # 找到对应的假设
+        hypothesis_name = "_".join(parts[1:-1])  # 去掉时间戳
+        
+        for hypothesis, score_data in self.hypothesis_scores[layer_enum].items():
+            if hypothesis_name in hypothesis:
+                # 更新评分
+                new_score_data = self.calculate_hypothesis_score(
+                    layer_enum, hypothesis, validation_data
+                )
+                self.hypothesis_scores[layer_enum][hypothesis] = new_score_data
+                break
+    
+    def _recommend_focus_areas(self, current_scores: Dict[str, Any]) -> List[str]:
+        """推荐关注领域"""
+        
+        recommendations = []
+        layer_scores = current_scores.get("layer_scores", {})
+        
+        # 找出分数最低的层
+        if layer_scores:
+            min_layer = min(layer_scores.items(), key=lambda x: x[1])
+            if min_layer[1] < 60:
+                layer_names = {
+                    "need": "需求验证",
+                    "market": "市场分析", 
+                    "business": "商业模式",
+                    "execution": "执行能力"
+                }
+                recommendations.append(f"优先关注{layer_names.get(min_layer[0], min_layer[0])}的验证")
+        
+        # 基于风险推荐
+        if len(self.active_risks) > 0:
+            top_risk = self.active_risks[0]
+            recommendations.append(f"重点解决{top_risk.get('risk_type', '关键风险')}")
+        
+        return recommendations[:3]  # 最多3个建议
+    
+    async def _generate_recommendations(
+        self, 
+        scoring_result: Dict[str, Any], 
+        startup_type: StartupType
+    ) -> List[Dict[str, str]]:
+        """生成改进建议 - 结合算法分析和LLM智能建议"""
+        
+        # 首先生成基础算法建议
+        basic_recommendations = self._generate_basic_recommendations(scoring_result, startup_type)
+        
+        # 然后使用LLM生成智能建议
+        try:
+            llm_recommendations = await self._generate_llm_recommendations(scoring_result, startup_type)
+            
+            # 合并和去重建议
+            all_recommendations = basic_recommendations + llm_recommendations
+            
+            # 按优先级排序并去重
+            unique_recommendations = self._deduplicate_recommendations(all_recommendations)
+            
+            return unique_recommendations[:5]  # 最多5个建议
+            
+        except Exception as e:
+            logger.error(f"LLM建议生成失败，使用基础建议: {e}")
+            return basic_recommendations[:5]
+    
+    def _generate_basic_recommendations(
+        self, 
+        scoring_result: Dict[str, Any], 
+        startup_type: StartupType
+    ) -> List[Dict[str, str]]:
+        """生成基础算法建议"""
+        
+        recommendations = []
+        overall_score = scoring_result.get("overall_score", 0)
+        layer_scores = scoring_result.get("layer_scores", {})
+        risks = scoring_result.get("detailed_risks", [])
+        
+        # 基于总分的建议
+        if overall_score < 50:
+            recommendations.append({
+                "type": "overall_improvement",
+                "priority": "高",
+                "title": "项目整体风险较高",
+                "description": "建议重新审视核心假设，优先验证最关键的问题",
+                "action": "进行全面的假设重新评估",
+                "source": "algorithm"
+            })
+        elif overall_score < 70:
+            recommendations.append({
+                "type": "targeted_improvement", 
+                "priority": "中",
+                "title": "项目有改进空间",
+                "description": "重点关注薄弱环节，加强验证工作",
+                "action": "针对低分层级进行深度验证",
+                "source": "algorithm"
+            })
+        
+        # 基于层级分数的建议
+        for layer, score in layer_scores.items():
+            if score < 50:
+                layer_names = {
+                    "need": "需求假设",
+                    "market": "市场假设",
+                    "business": "商业假设", 
+                    "execution": "执行假设"
+                }
+                
+                recommendations.append({
+                    "type": "layer_improvement",
+                    "priority": "高",
+                    "title": f"{layer_names.get(layer, layer)}验证不足",
+                    "description": f"{layer_names.get(layer, layer)}层评分较低，需要加强验证",
+                    "action": self._get_layer_specific_action(layer, startup_type),
+                    "source": "algorithm"
+                })
+        
+        # 基于风险的建议
+        for risk in risks[:2]:  # 前两个最高优先级风险
+            recommendations.append({
+                "type": "risk_mitigation",
+                "priority": risk.get("urgency_level", "中"),
+                "title": risk.get("risk_type", "风险缓解"),
+                "description": risk.get("description", ""),
+                "action": risk.get("suggested_mitigation", "进行风险评估和缓解"),
+                "source": "algorithm"
+            })
+        
+        return recommendations
+    
+    async def _generate_llm_recommendations(
+        self, 
+        scoring_result: Dict[str, Any], 
+        startup_type: StartupType
+    ) -> List[Dict[str, str]]:
+        """使用LLM生成智能建议"""
+        
+        try:
+            # 构建LLM提示
+            system_prompt = self._build_recommendation_system_prompt()
+            user_prompt = self._build_recommendation_user_prompt(scoring_result, startup_type)
+            
+            # 调用LLM
+            response = await llm_service.generate_response(
+                prompt=user_prompt,
+                system_prompt=system_prompt,
+                temperature=0.7,
+                max_tokens=2000
+            )
+            
+            # 解析LLM响应
+            return self._parse_llm_recommendations(response)
+            
+        except Exception as e:
+            logger.error(f"LLM建议生成失败: {e}")
+            return []
+    
+    def _build_recommendation_system_prompt(self) -> str:
+        """构建建议生成的系统提示"""
+        return """你是一个专业的创业评分智能体，专门负责分析创业项目的假设验证状态并提供改进建议。
+
+你的任务是：
+1. 分析项目的评分结果和风险状况
+2. 基于四层假设验证体系（需求、市场、商业、执行）提供针对性建议
+3. 考虑不同创业类型的特点（痛点驱动、技术驱动、商业模式驱动）
+4. 提供具体可执行的行动建议
+
+请以JSON格式返回建议，每个建议包含：
+- type: 建议类型
+- priority: 优先级（高/中/低）
+- title: 建议标题
+- description: 详细描述
+- action: 具体行动
+- rationale: 建议理由
+
+示例格式：
+{
+  "recommendations": [
+    {
+      "type": "validation_enhancement",
+      "priority": "高",
+      "title": "加强用户需求验证",
+      "description": "当前需求假设验证不充分，存在伪需求风险",
+      "action": "进行20个目标用户的深度访谈，验证痛点真实性",
+      "rationale": "需求假设是创业成功的基础，必须确保解决真实存在的问题"
+    }
+  ]
+}"""
+    
+    def _build_recommendation_user_prompt(
+        self, 
+        scoring_result: Dict[str, Any], 
+        startup_type: StartupType
+    ) -> str:
+        """构建建议生成的用户提示"""
+        
+        overall_score = scoring_result.get("overall_score", 0)
+        layer_scores = scoring_result.get("layer_scores", {})
+        risks = scoring_result.get("detailed_risks", [])
+        
+        prompt = f"""请分析以下创业项目的评分结果，并提供3-5个具体的改进建议：
+
+## 项目信息
+- 创业类型: {startup_type.value}
+- 综合评分: {overall_score}分
+
+## 各层假设评分
+"""
+        
+        for layer, score in layer_scores.items():
+            layer_names = {
+                "need": "需求假设",
+                "market": "市场假设", 
+                "business": "商业假设",
+                "execution": "执行假设"
+            }
+            prompt += f"- {layer_names.get(layer, layer)}: {score}分\n"
+        
+        if risks:
+            prompt += "\n## 识别的风险\n"
+            for i, risk in enumerate(risks[:3], 1):
+                prompt += f"{i}. {risk.get('risk_type', '未知风险')} (等级: {risk.get('impact_level', '中')})\n"
+                prompt += f"   描述: {risk.get('description', '无描述')}\n"
+        
+        prompt += """
+请基于以上信息，生成针对性的改进建议。重点关注：
+1. 评分较低的假设层级
+2. 高风险项目的缓解措施
+3. 适合该创业类型的验证方法
+4. 具体可执行的下一步行动
+
+请以JSON格式返回建议。"""
+        
+        return prompt
+    
+    def _parse_llm_recommendations(self, response: str) -> List[Dict[str, str]]:
+        """解析LLM生成的建议"""
+        
+        try:
+            # 尝试解析JSON
+            json_start = response.find('{')
+            json_end = response.rfind('}') + 1
+            
+            if json_start != -1 and json_end > json_start:
+                json_str = response[json_start:json_end]
+                data = json.loads(json_str)
+                
+                recommendations = data.get("recommendations", [])
+                
+                # 添加来源标识
+                for rec in recommendations:
+                    rec["source"] = "llm"
+                
+                return recommendations
+            else:
+                # 如果不是JSON格式，尝试文本解析
+                return self._parse_text_recommendations(response)
+                
+        except json.JSONDecodeError:
+            return self._parse_text_recommendations(response)
+    
+    def _parse_text_recommendations(self, response: str) -> List[Dict[str, str]]:
+        """解析文本格式的建议"""
+        
+        recommendations = []
+        lines = response.split('\n')
+        
+        current_rec = {}
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+                
+            if line.startswith('建议') or line.startswith('推荐') or line.startswith('1.') or line.startswith('2.'):
+                if current_rec:
+                    recommendations.append(current_rec)
+                    current_rec = {}
+                
+                current_rec = {
+                    "type": "llm_suggestion",
+                    "priority": "中",
+                    "title": line,
+                    "description": line,
+                    "action": "按建议执行",
+                    "source": "llm"
+                }
+        
+        if current_rec:
+            recommendations.append(current_rec)
+        
+        return recommendations[:3]
+    
+    def _deduplicate_recommendations(self, recommendations: List[Dict[str, str]]) -> List[Dict[str, str]]:
+        """去重建议"""
+        
+        seen_titles = set()
+        unique_recommendations = []
+        
+        # 按优先级排序
+        priority_order = {"高": 1, "中": 2, "低": 3}
+        recommendations.sort(key=lambda x: priority_order.get(x.get("priority", "中"), 2))
+        
+        for rec in recommendations:
+            title = rec.get("title", "")
+            if title not in seen_titles:
+                seen_titles.add(title)
+                unique_recommendations.append(rec)
+        
+        return unique_recommendations
+    
+    def _get_validation_guidance(self, validation_method: str) -> List[str]:
+        """获取验证方法的指导建议"""
+        guidance_map = {
+            "user_interview": [
+                "准备开放式问题，避免引导性问题",
+                "记录用户的真实反应和情绪",
+                "关注用户的实际行为而非口头表达"
+            ],
+            "mvp_test": [
+                "定义清晰的成功指标",
+                "收集定量和定性数据",
+                "快速迭代基于用户反馈"
+            ],
+            "market_research": [
+                "使用多种数据源验证",
+                "关注目标市场的细分特征",
+                "分析竞争对手的成功模式"
+            ],
+            "prototype_feedback": [
+                "观察用户的自然使用行为",
+                "收集具体的改进建议",
+                "测试核心功能的可用性"
+            ]
+        }
+        return guidance_map.get(validation_method, ["遵循科学的验证方法", "收集客观数据", "保持开放心态"])
+    
+    def _assess_learning_quality(self, learning_data: Dict[str, Any]) -> float:
+        """评估学习内容的质量"""
+        quality_score = 0.0
+        
+        # 检查数据完整性
+        if learning_data.get("insights"):
+            quality_score += 0.3
+        if learning_data.get("evidence"):
+            quality_score += 0.3
+        if learning_data.get("actionable_items"):
+            quality_score += 0.2
+        if learning_data.get("validation_method"):
+            quality_score += 0.2
+            
+        return min(quality_score, 1.0)
+    
+    def _update_hypothesis_learning(self, hypothesis_id: str, learning_data: Dict[str, Any]) -> None:
+        """更新假设的学习状态"""
+        # 这里可以实现学习状态的更新逻辑
+        logger.info(f"更新假设 {hypothesis_id} 的学习状态: {learning_data}")
+    
+    def _calculate_weight_adjustment(self, learning_data: Dict[str, Any]) -> Optional[Dict[str, float]]:
+        """计算权重调整"""
+        # 基于学习内容计算是否需要调整权重
+        if learning_data.get("significant_insight"):
+            return {"market_validation": 0.1, "user_feedback": 0.05}
+        return None
+    
+    def _apply_weight_adjustment(self, weight_adjustment: Dict[str, float]) -> None:
+        """应用权重调整"""
+        logger.info(f"应用权重调整: {weight_adjustment}")
+        # 这里可以实现权重调整的具体逻辑
+    
+    def _get_layer_specific_action(self, layer: str, startup_type: StartupType) -> str:
+        """获取层级特定的行动建议"""
+        
+        actions = {
+            "need": {
+                StartupType.PAIN_DRIVEN: "深度用户访谈，验证痛点真实性和强度",
+                StartupType.TECH_DRIVEN: "验证技术优势的用户价值转化",
+                StartupType.BUSINESS_MODEL_DRIVEN: "验证多方利益相关者的需求匹配",
+                StartupType.UNKNOWN: "进行用户需求调研和验证"
+            },
+            "market": {
+                StartupType.PAIN_DRIVEN: "分析目标市场规模和竞争格局",
+                StartupType.TECH_DRIVEN: "验证技术应用的市场接受度",
+                StartupType.BUSINESS_MODEL_DRIVEN: "评估新模式的市场准备度",
+                StartupType.UNKNOWN: "进行市场机会分析"
+            },
+            "business": {
+                StartupType.PAIN_DRIVEN: "测试用户付费意愿和定价策略",
+                StartupType.TECH_DRIVEN: "设计技术商业化路径",
+                StartupType.BUSINESS_MODEL_DRIVEN: "验证商业模式的可持续性",
+                StartupType.UNKNOWN: "设计和验证商业模式"
+            },
+            "execution": {
+                StartupType.PAIN_DRIVEN: "评估技术实现能力和资源需求",
+                StartupType.TECH_DRIVEN: "制定产品化和市场推广计划",
+                StartupType.BUSINESS_MODEL_DRIVEN: "建立执行团队和运营体系",
+                StartupType.UNKNOWN: "评估执行能力和资源配置"
+            }
+        }
+        
+        return actions.get(layer, {}).get(startup_type, "进行相关验证和改进")
+    
+    # ==================== 便捷方法 ====================
+    
+    def get_current_scoring_summary(self) -> Dict[str, Any]:
+        """获取当前评分摘要"""
+        
+        if not any(self.hypothesis_scores.values()):
+            return {
+                "status": "no_data",
+                "message": "暂无评分数据"
+            }
+        
+        # 计算基础统计
+        total_hypotheses = sum(len(h) for h in self.hypothesis_scores.values())
+        scored_hypotheses = sum(
+            len([h for h in hypotheses.values() if isinstance(h, dict) and h.get("score", 0) > 0])
+            for hypotheses in self.hypothesis_scores.values()
+        )
+        
+        return {
+            "status": "available",
+            "total_hypotheses": total_hypotheses,
+            "scored_hypotheses": scored_hypotheses,
+            "completion_rate": scored_hypotheses / total_hypotheses if total_hypotheses > 0 else 0,
+            "active_risks": len(self.active_risks),
+            "last_updated": datetime.now().isoformat()
+        }
+    
+    def update_state_with_result(self, state: ConversationState, result: Dict[str, Any]) -> ConversationState:
+        """使用评分结果更新对话状态"""
+        from .workflow.ConversationState import add_agent_result, add_to_conversation_history, update_context_summary
+        
+        if result.get("success"):
+            # 更新智能体结果
+            state = add_agent_result(state, self.name, result.get("result", {}))
+            
+            # 添加到对话历史
+            overall_score = result.get("result", {}).get("overall_score", 0)
+            overall_grade = result.get("result", {}).get("overall_grade", "未知")
+            
+            content = f"评分分析完成 - 综合评分: {overall_score}分 (等级: {overall_grade})"
+            
+            state = add_to_conversation_history(
+                state, 
+                "assistant", 
+                content, 
+                self.name,
+                {
+                    "analysis_type": "scoring", 
+                    "success": True,
+                    "overall_score": overall_score,
+                    "overall_grade": overall_grade
+                }
+            )
+            
+            # 更新上下文摘要
+            state = update_context_summary(state, self.name, result)
+            
+            logger.info("评分分析结果已更新到对话状态")
+        else:
+            # 处理错误情况
+            error_msg = f"评分分析失败: {result.get('error', '未知错误')}"
+            
+            state = add_to_conversation_history(
+                state,
+                "assistant", 
+                error_msg,
+                self.name,
+                {"analysis_type": "scoring", "success": False, "error": True}
+            )
+            
+            logger.error(error_msg)
+        
+        # 更新当前智能体和时间戳
+        state["current_agent"] = self.name
+        state["updated_at"] = self._get_current_timestamp()
+        
+        return state
+    
+    def reset_scoring_state(self):
+        """重置评分状态"""
+        self.hypothesis_scores = {
+            HypothesisLayer.NEED: {},
+            HypothesisLayer.MARKET: {},
+            HypothesisLayer.BUSINESS: {},
+            HypothesisLayer.EXECUTION: {}
+        }
+        self.validation_history = []
+        self.active_risks = []
+        self.collaboration_signals = []
+        logger.info("评分状态已重置")
+    
+    def export_scoring_report(self) -> Dict[str, Any]:
+        """导出评分报告"""
+        
+        current_summary = self.get_current_scoring_summary()
+        
+        return {
+            "report_type": "scoring_analysis",
+            "generated_at": datetime.now().isoformat(),
+            "summary": current_summary,
+            "hypothesis_scores": {
+                layer.value: scores for layer, scores in self.hypothesis_scores.items()
+            },
+            "active_risks": self.active_risks,
+            "validation_history": self.validation_history[-10:],  # 最近10次验证
+            "collaboration_signals": self.collaboration_signals[-20:],  # 最近20个信号
+            "scoring_config": self.scoring_config
+        } 
+   
+    # ==================== AI信息提取和分析方法 ====================
+    
+    async def analyze_conversation_content(self, content: str, context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """分析对话内容并提取结构化信息"""
+        try:
+            # 使用AI提取器分析内容
+            extracted_info = await self.ai_extractor.extract_with_retry(content, context)
+            
+            # 评估信息质量
+            quality_assessment = await self.quality_assessor.assess_quality(extracted_info)
+            
+            # 如果有现有信息，进行融合
+            if context and "existing_info" in context:
+                fused_info = await self.fusion_engine.fuse_information(
+                    context["existing_info"], 
+                    extracted_info
+                )
+            else:
+                fused_info = extracted_info
+            
+            # 分析风险
+            risks = await self._analyze_content_risks(fused_info)
+            
+            return {
+                "extracted_info": fused_info,
+                "quality_assessment": quality_assessment,
+                "risks": risks,
+                "analysis_timestamp": datetime.now().isoformat()
+            }
+            
+        except Exception as e:
+            logger.error(f"对话内容分析失败: {e}")
+            return {
+                "extracted_info": {},
+                "quality_assessment": {},
+                "risks": [],
+                "error": str(e)
+            }
+    
+    async def _analyze_content_risks(self, info: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """分析内容中的风险"""
+        risks = []
+        
+        try:
+            # 检查信息完整性风险
+            completeness = self.quality_assessor.assess_completeness(info)
+            if completeness < 0.3:
+                risks.append({
+                    "risk_type": "信息不完整",
+                    "severity": "medium",
+                    "description": "项目信息不够完整，可能影响分析准确性",
+                    "suggestion": "建议补充更多项目细节"
+                })
+            
+            # 检查关键信息缺失
+            critical_gaps = self.quality_assessor.identify_critical_gaps(info)
+            if critical_gaps:
+                risks.append({
+                    "risk_type": "关键信息缺失",
+                    "severity": "high",
+                    "description": f"缺少关键信息: {', '.join(critical_gaps)}",
+                    "suggestion": "建议重点补充缺失的关键信息"
+                })
+            
+            # 检查置信度风险
+            confidence = info.get("confidence_scores", {}).get("extraction_confidence", 0)
+            if confidence < 0.5:
+                risks.append({
+                    "risk_type": "信息置信度低",
+                    "severity": "medium", 
+                    "description": "信息提取置信度较低，可能存在理解偏差",
+                    "suggestion": "建议进一步澄清项目细节"
+                })
+            
+        except Exception as e:
+            logger.error(f"内容风险分析失败: {e}")
+        
+        return risks
+    
+    async def _assess_current_risks(self, session_id: str) -> List[Dict[str, Any]]:
+        """评估当前风险状态"""
+        try:
+            # 获取当前假设评分
+            current_scores = {}
+            for layer, hypotheses in self.hypothesis_scores.items():
+                current_scores[layer] = hypotheses
+            
+            # 识别风险
+            risks = self.identify_critical_risks(current_scores, StartupType.UNKNOWN)
+            
+            return risks
+            
+        except Exception as e:
+            logger.error(f"风险评估失败: {e}")
+            return []
+    
+    async def provide_scoring_insights(self, session_data: Dict[str, Any]) -> Dict[str, Any]:
+        """提供评分洞察"""
+        try:
+            # 分析当前评分状态
+            hypothesis_scores = session_data.get("hypothesis_scores", {})
+            startup_type = StartupType(session_data.get("startup_type", "unknown"))
+            
+            # 计算综合评分
+            overall_score = self.calculate_overall_score(hypothesis_scores, startup_type)
+            
+            # 识别风险
+            risks = self.identify_critical_risks(hypothesis_scores, startup_type)
+            
+            # 生成建议
+            suggestions = await self._generate_improvement_suggestions(
+                hypothesis_scores, risks, startup_type
+            )
+            
+            return {
+                "overall_score": overall_score,
+                "risks": risks,
+                "suggestions": suggestions,
+                "analysis_timestamp": datetime.now().isoformat()
+            }
+            
+        except Exception as e:
+            logger.error(f"评分洞察生成失败: {e}")
+            return {"error": str(e)}
+    
+    async def _generate_improvement_suggestions(
+        self, 
+        hypothesis_scores: Dict[HypothesisLayer, Dict[str, Any]], 
+        risks: List[Dict[str, Any]], 
+        startup_type: StartupType
+    ) -> List[Dict[str, Any]]:
+        """生成改进建议"""
+        suggestions = []
+        
+        try:
+            # 基于风险生成建议
+            for risk in risks[:3]:  # 只处理前3个高优先级风险
+                suggestion = {
+                    "type": "risk_mitigation",
+                    "priority": risk.get("priority", "medium"),
+                    "title": f"缓解{risk.get('risk_type', '风险')}",
+                    "description": risk.get("suggested_mitigation", ""),
+                    "related_risk": risk.get("risk_id")
+                }
+                suggestions.append(suggestion)
+            
+            # 基于评分生成建议
+            for layer, hypotheses in hypothesis_scores.items():
+                if hypotheses:
+                    avg_score = sum(
+                        (h.get("score", 0) if isinstance(h, dict) else h) 
+                        for h in hypotheses.values()
+                    ) / len(hypotheses)
+                    
+                    if avg_score < 50:
+                        suggestions.append({
+                            "type": "score_improvement",
+                            "priority": "high",
+                            "title": f"提升{layer.value}层验证",
+                            "description": f"{layer.value}层评分较低({avg_score:.1f})，建议加强验证",
+                            "related_layer": layer.value
+                        })
+            
+        except Exception as e:
+            logger.error(f"建议生成失败: {e}")
+        
+        return suggestions
+    
+    # ==================== 协作接口方法 ====================
+    
+    async def sync_with_guidance_agent(self, guidance_state: Dict[str, Any]):
+        """与创业引导智能体同步状态"""
+        try:
+            # 更新状态同步器
+            await state_sync.update_guidance_state(guidance_state)
+            
+            # 获取共享状态
+            shared_state = state_sync.get_shared_state()
+            
+            # 检查是否需要发送协作信号
+            if self._should_send_risk_alert(shared_state):
+                risks = await self._assess_current_risks(
+                    guidance_state.get("session_id", "")
+                )
+                
+                await collaboration_signal_processor.send_risk_alert(
+                    "scoring_agent",
+                    "guidance_agent",
+                    {
+                        "session_id": guidance_state.get("session_id"),
+                        "risks": risks,
+                        "timestamp": datetime.now().isoformat()
+                    },
+                    SignalPriority.HIGH
+                )
+            
+            logger.info("与创业引导智能体状态同步完成")
+            
+        except Exception as e:
+            logger.error(f"状态同步失败: {e}")
+    
+    def _should_send_risk_alert(self, shared_state: Dict[str, Any]) -> bool:
+        """判断是否应该发送风险预警"""
+        # 检查是否有高风险项
+        hypothesis_scores = shared_state.get("hypothesis_scores", {})
+        
+        for layer_scores in hypothesis_scores.values():
+            if isinstance(layer_scores, dict):
+                for score_data in layer_scores.values():
+                    score = score_data.get("score", 0) if isinstance(score_data, dict) else score_data
+                    if score < self.scoring_config["risk_alert_threshold"] * 100:
+                        return True
+        
+        return False

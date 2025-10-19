@@ -60,34 +60,37 @@ class ServiceManager:
         self.root_dir = Path(__file__).parent.absolute()
         self.logger = Logger()
         
-        # 服务配置 - 全部使用Python服务
+        # 服务配置 - 全部使用Python服务（RAG服务已简化为前端直接调用MiniMax-M1）
         self.services = {
             'joyagent-core': {
                 'name': 'JoyAgent-Core (Python智能体核心服务)',
                 'port': 8080,
                 'dir': 'backend/joyagent-core/src/main/python',
                 'start_cmd': [sys.executable, '-m', 'com.jd.genie.GenieApplication'],
-                'health_url': 'http://localhost:8080/web/health',
+                'health_url': '${PROTOCOL}://${DOMAIN_HOST}${MAIN_PORT}/web/health',
                 'required': True,
-                'type': 'python'
+                'type': 'python',
+                'priority': 1  # 提升优先级
             },
             'genie-tool': {
                 'name': 'Genie-Tool (Python工具服务)',
                 'port': 1601,
                 'dir': 'backend/genie-tool',
                 'start_cmd': [sys.executable, 'server.py'],
-                'health_url': 'http://localhost:1601/health',
+                'health_url': '${PROTOCOL}://${DOMAIN_HOST}:1601/health',
                 'required': True,
-                'type': 'python'
+                'type': 'python',
+                'priority': 2
             },
             'genie-client': {
                 'name': 'Genie-Client (Python客户端服务)',
                 'port': 8188,
                 'dir': 'backend/genie-client',
                 'start_cmd': [sys.executable, 'server.py'],
-                'health_url': 'http://localhost:8188/health',
+                'health_url': '${PROTOCOL}://${DOMAIN_HOST}:8188/health',
                 'required': True,
-                'type': 'python'
+                'type': 'python',
+                'priority': 3
             }
         }
     
@@ -95,27 +98,24 @@ class ServiceManager:
         """检查环境配置"""
         self.logger.info("检查环境配置...")
         
-        # 检查环境配置文件
-        env_file = self.root_dir / '.env'
-        env_local_file = self.root_dir / '.env.local'
+        # 检查config目录下的环境配置文件
+        config_dir = self.root_dir / 'config'
+        environment = os.getenv("APP_ENV", "development")
+        env_file = config_dir / f'.env.{environment}'
         
         if not env_file.exists():
-            self.logger.error("默认环境配置文件 .env 不存在！")
+            self.logger.error(f"环境配置文件 {env_file} 不存在！")
+            self.logger.info(f"请确保 config/.env.{environment} 文件存在")
             return False
         
-        if not env_local_file.exists():
-            self.logger.warning("本地环境配置文件 .env.local 不存在")
-            self.logger.info("建议复制 .env.example 为 .env.local 并配置你的API Key")
-            self.logger.info("系统将使用 .env 中的默认配置")
-        
         # 检查API Key配置
-        config_file = env_local_file if env_local_file.exists() else env_file
         try:
-            with open(config_file, 'r', encoding='utf-8') as f:
+            with open(env_file, 'r', encoding='utf-8') as f:
                 content = f.read()
-                if 'your_modelscope_api_key_here' in content:
+                if 'your_modelscope_api_key_here' in content or 'your_dev_modelscope_token_here' in content:
                     self.logger.error("API Key未配置，仍为占位符")
-                    self.logger.info(f"请在 {config_file.name} 中设置正确的 MODELSCOPE_ACCESS_TOKEN")
+                    self.logger.info("请在对应的环境配置文件中设置正确的 MODELSCOPE_ACCESS_TOKEN")
+                    self.logger.info("然后重新运行配置构建脚本")
                     return False
         except Exception as e:
             self.logger.error(f"读取配置文件失败: {e}")
@@ -138,7 +138,7 @@ class ServiceManager:
             return False
         
         # 现在所有服务都是Python服务，不需要检查Java和Maven
-        self.logger.info("所有服务均为Python服务，已集成创业智能体功能")
+        self.logger.info("所有服务均为Python服务，已集成创业引导智能体V2功能")
         
         return True
     
@@ -146,7 +146,7 @@ class ServiceManager:
         """检查端口是否被占用"""
         try:
             for conn in psutil.net_connections():
-                if conn.laddr.port == port and conn.status == psutil.CONN_LISTEN:
+                if conn.laddr and conn.laddr.port == port and conn.status == psutil.CONN_LISTEN:
                     self.logger.warning(f"端口 {port} 已被占用，可能 {service_name} 已在运行")
                     return False
             return True
@@ -176,7 +176,7 @@ class ServiceManager:
         
         # 使用全局环境，不创建虚拟环境
         if service_name == 'joyagent-core':
-            self.logger.info(f"{service_name} 使用全局Python环境，集成创业智能体功能")
+            self.logger.info(f"{service_name} 使用全局Python环境，集成创业引导智能体V2和评分智能体V2功能")
         else:
             self.logger.info(f"{service_name} 使用全局Python环境")
         return True
@@ -205,15 +205,27 @@ class ServiceManager:
             # 设置环境变量
             env = os.environ.copy()
             
-            # 加载.env文件
-            env_file = self.root_dir / '.env'
-            if env_file.exists():
-                self._load_env_file(env_file, env)
+            # 加载config目录下的环境文件
+            config_dir = self.root_dir / 'config'
+            environment = os.getenv("APP_ENV", "development")
             
-            # 加载.env.local文件（优先级更高）
-            env_local_file = self.root_dir / '.env.local'
-            if env_local_file.exists():
-                self._load_env_file(env_local_file, env)
+            # 按优先级选择唯一的环境文件加载
+            env_files = [
+                config_dir / f'.env.{environment}',  # .env.development 或 .env.production (首选)
+                config_dir / '.env.local',           # 本地覆盖文件
+                config_dir / '.env',                 # 通用环境文件（兼容性）
+            ]
+            
+            loaded_env_file = None
+            for env_file in env_files:
+                if env_file.exists():
+                    self.logger.info(f"[INFO] 加载配置文件: {env_file}")
+                    self._load_env_file(env_file, env)
+                    loaded_env_file = env_file
+                    break  # 只加载第一个找到的文件
+            
+            if not loaded_env_file:
+                self.logger.warning(f"[WARNING] 未找到环境配置文件 (.env.{environment})，使用系统环境变量")
             
             # 启动进程
             process = subprocess.Popen(
@@ -256,29 +268,64 @@ class ServiceManager:
         except Exception as e:
             self.logger.warning(f"加载环境文件 {env_file} 失败: {e}")
     
+    def _expand_env_vars(self, text: str, env_dict: dict) -> str:
+        """展开文本中的环境变量占位符 ${VAR} 格式"""
+        import re
+        
+        def replace_env_var(match):
+            var_name = match.group(1)
+            if var_name in env_dict:
+                return env_dict[var_name]
+            else:
+                # 如果变量不存在，保持原样并记录警告
+                self.logger.warning(f"环境变量 {var_name} 未定义，保持原样")
+                return match.group(0)
+        
+        # 展开 ${VAR} 格式的环境变量
+        return re.sub(r'\$\{([^}]+)\}', replace_env_var, text)
+    
     def _log_output(self, process: subprocess.Popen, service_name: str):
         """输出服务日志"""
         try:
-            for line in iter(process.stdout.readline, ''):
-                if line:
-                    print(f"{Colors.CYAN}[{service_name}]{Colors.NC} {line.rstrip()}")
+            if process.stdout:
+                for line in iter(process.stdout.readline, ''):
+                    if line:
+                        print(f"{Colors.CYAN}[{service_name}]{Colors.NC} {line.rstrip()}")
         except Exception:
             pass
     
-    def wait_for_service(self, service_name: str, timeout: int = 15) -> bool:
+    def wait_for_service(self, service_name: str, timeout: Optional[int] = None) -> bool:
         """等待服务启动完成"""
         service = self.services[service_name]
         health_url = service.get('health_url')
+        
+        # 解析健康检查URL中的环境变量占位符
+        if health_url:
+            # 加载当前环境变量
+            env_dict = os.environ.copy()
+            # 加载config目录下的环境文件变量
+            config_dir = self.root_dir / 'config'
+            environment = os.getenv("APP_ENV", "development")
+            env_file = config_dir / f'.env.{environment}'
+            if env_file.exists():
+                self._load_env_file(env_file, env_dict)
+            
+            # 展开环境变量占位符
+            health_url = self._expand_env_vars(health_url, env_dict)
+        
+        # 使用服务特定的超时时间，如果没有则使用默认值
+        if timeout is None:
+            timeout = int(service.get('startup_timeout', 15))
         
         if not health_url:
             time.sleep(3)  # 简单等待
             return True
         
-        self.logger.info(f"等待 {service['name']} 启动完成...")
+        self.logger.info(f"等待 {service['name']} 启动完成... (超时: {timeout}秒)")
         
         for i in range(timeout):
             try:
-                response = requests.get(health_url, timeout=1)
+                response = requests.get(health_url, timeout=2)
                 if response.status_code == 200:
                     self.logger.success(f"{service['name']} 健康检查通过")
                     return True
@@ -292,22 +339,42 @@ class ServiceManager:
         return False
     
     def start_all_services(self, service_names: List[str]) -> bool:
-        """启动所有服务"""
+        """启动所有服务 - 按优先级顺序启动"""
         self.logger.info("=== 启动后端服务 ===")
         
+        # 按优先级排序服务
+        sorted_services = sorted(
+            service_names, 
+            key=lambda x: self.services[x].get('priority', 999)
+        )
+        
+        self.logger.info(f"服务启动顺序: {' -> '.join(sorted_services)}")
+        
         success_count = 0
-        for service_name in service_names:
+        for service_name in sorted_services:
             self.logger.info(f"正在启动服务 {service_name}...")
             
             if self.start_service(service_name):
-                # 等待服务启动
-                if self.wait_for_service(service_name):
+                # 等待服务启动，RAG服务需要更长时间
+                startup_timeout = self.services[service_name].get('startup_timeout', 15)
+                if service_name == 'rag-service':
+                    self.logger.info(f"RAG服务启动中，预计需要 {startup_timeout} 秒...")
+                
+                if self.wait_for_service(service_name, startup_timeout):
                     success_count += 1
+                    if service_name == 'rag-service':
+                        self.logger.success("RAG服务启动完成，知识库正在后台加载...")
+                        # RAG服务启动后稍等一下，确保完全就绪
+                        time.sleep(3)
                 else:
                     self.logger.warning(f"{service_name} 健康检查未通过，但服务可能正在启动")
                     success_count += 1  # 仍然计为成功，因为进程已启动
                 
-                time.sleep(1)  # 服务间启动间隔
+                # 服务间启动间隔，RAG服务后等待更长时间
+                if service_name == 'rag-service':
+                    time.sleep(2)  # RAG服务后多等待一些时间
+                else:
+                    time.sleep(1)
             else:
                 self.logger.error(f"服务 {service_name} 启动失败")
                 if self.services[service_name]['required']:
@@ -316,7 +383,7 @@ class ServiceManager:
         
         if success_count > 0:
             self.logger.success("=== 后端服务启动完成 ===")
-            self._print_service_info(service_names)
+            self._print_service_info(sorted_services)
             return True
         else:
             self.logger.error("没有服务成功启动")
@@ -324,11 +391,33 @@ class ServiceManager:
     
     def _print_service_info(self, service_names: List[str]):
         """打印服务信息"""
-        print(f"\n{Colors.WHITE}服务访问地址:{Colors.NC}")
-        for service_name in service_names:
-            if service_name in self.processes:
-                service = self.services[service_name]
-                print(f"  • {service['name']}: http://localhost:{service['port']}")
+        print(f"\n{Colors.WHITE}服务访问地址 (按启动顺序):{Colors.NC}")
+        
+        # 按优先级排序显示
+        sorted_services = sorted(
+            [name for name in service_names if name in self.processes], 
+            key=lambda x: self.services[x].get('priority', 999)
+        )
+        
+        for service_name in sorted_services:
+            service = self.services[service_name]
+            priority_indicator = "🥇" if service.get('priority') == 1 else "  "
+            # 从环境变量获取协议和域名，默认为开发环境配置
+            protocol = os.getenv('PROTOCOL', 'http')
+            domain_host = os.getenv('DOMAIN_HOST', 'localhost')
+            print(f"{priority_indicator} • {service['name']}: {protocol}://{domain_host}:{service['port']}")
+            
+        
+        print(f"\n{Colors.GREEN}🚀 创业星球多智能体系统已启动完成！{Colors.NC}")
+        print(f"{Colors.WHITE}主要功能:{Colors.NC}")
+        print(f"  • 智能体核心服务 - 提供AI对话和决策能力（集成创业引导智能体V2和评分智能体V2）")
+        print(f"  • 工具服务 - 提供各种实用工具")
+        print(f"  • 客户端服务 - 提供用户界面")
+        print(f"  • RAG知识咨询 - 前端直接调用MiniMax-M1，无需后端RAG服务")
+        
+        print(f"\n{Colors.CYAN}💡 简化架构:{Colors.NC}")
+        print(f"  • RAG服务已简化，前端直接调用MiniMax-M1 API")
+        print(f"  • 政策知识库内容已内置到前端，启动更快速")
         print(f"\n{Colors.YELLOW}按 Ctrl+C 停止所有服务{Colors.NC}\n")
     
     def stop_all_services(self):
@@ -364,6 +453,12 @@ class ServiceManager:
             service_names = list(self.services.keys())
         else:
             service_names = list(self.services.keys())
+        
+        # 显示启动计划
+        self.logger.info(f"计划启动 {len(service_names)} 个服务")
+        for service_name in service_names:
+            priority = self.services[service_name].get('priority', 999)
+            self.logger.info(f"  - {service_name} (优先级: {priority})")
         
         # 检查环境
         if not self.check_environment():
@@ -406,7 +501,7 @@ def main():
                        help='启动所有Python服务（默认行为，因为现在全部都是Python服务）')
     parser.add_argument('--services', nargs='+', 
                        choices=['joyagent-core', 'genie-tool', 'genie-client'],
-                       help='指定要启动的服务')
+                       help='指定要启动的服务（RAG服务已简化为前端直接调用）')
     
     args = parser.parse_args()
     

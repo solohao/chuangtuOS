@@ -15,6 +15,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from .ConversationState import ConversationState, create_initial_state
 from .nodes.AgentNodes import AgentNodes
 from .nodes.RouterNodes import RouterNodes
+from .nodes.CollaborationNodes import CollaborationNodes
 
 
 class StartupWorkflow:
@@ -23,6 +24,7 @@ class StartupWorkflow:
     def __init__(self):
         self.agent_nodes = AgentNodes()
         self.router_nodes = RouterNodes()
+        self.collaboration_nodes = CollaborationNodes()
         self.workflow = self._build_workflow()
         
         # 使用内存检查点保存器
@@ -46,6 +48,12 @@ class StartupWorkflow:
         workflow.add_node("policy_matching", self.agent_nodes.policy_matching_node)
         workflow.add_node("incubator_recommendation", self.agent_nodes.incubator_recommendation_node)
         
+        # 添加双智能体协作节点
+        workflow.add_node("entrepreneurship_guidance", self.collaboration_nodes.entrepreneurship_guidance_node)
+        workflow.add_node("scoring_analysis", self.collaboration_nodes.scoring_analysis_node)
+        workflow.add_node("dual_agent_collaboration", self.collaboration_nodes.dual_agent_collaboration_node)
+        workflow.add_node("collaboration_coordinator", self.collaboration_nodes.collaboration_coordinator_node)
+        
         # 设置入口点
         workflow.set_entry_point("intent_analysis")
         
@@ -59,6 +67,9 @@ class StartupWorkflow:
                 "business_canvas": "business_canvas",
                 "policy_matching": "policy_matching",
                 "incubator_recommendation": "incubator_recommendation",
+                "entrepreneurship_guidance": "entrepreneurship_guidance",
+                "scoring_analysis": "scoring_analysis",
+                "dual_agent_collaboration": "dual_agent_collaboration",
                 "workflow_router": "workflow_router",
                 "END": END
             }
@@ -74,6 +85,9 @@ class StartupWorkflow:
                 "business_canvas": "business_canvas", 
                 "policy_matching": "policy_matching",
                 "incubator_recommendation": "incubator_recommendation",
+                "entrepreneurship_guidance": "entrepreneurship_guidance",
+                "scoring_analysis": "scoring_analysis",
+                "dual_agent_collaboration": "dual_agent_collaboration",
                 "END": END
             }
         )
@@ -89,6 +103,72 @@ class StartupWorkflow:
                     "END": END
                 }
             )
+        
+        # 添加双智能体协作的边
+        workflow.add_conditional_edges(
+            "entrepreneurship_guidance",
+            self.router_nodes.agent_condition,
+            {
+                "requirement_analysis": "requirement_analysis",
+                "swot_analysis": "swot_analysis",
+                "business_canvas": "business_canvas",
+                "policy_matching": "policy_matching", 
+                "incubator_recommendation": "incubator_recommendation",
+                "scoring_analysis": "scoring_analysis",
+                "collaboration_coordinator": "collaboration_coordinator",
+                "workflow_router": "workflow_router",
+                "END": END
+            }
+        )
+        
+        workflow.add_conditional_edges(
+            "scoring_analysis", 
+            self.router_nodes.agent_condition,
+            {
+                "requirement_analysis": "requirement_analysis",
+                "swot_analysis": "swot_analysis", 
+                "business_canvas": "business_canvas",
+                "policy_matching": "policy_matching",
+                "incubator_recommendation": "incubator_recommendation",
+                "entrepreneurship_guidance": "entrepreneurship_guidance",
+                "collaboration_coordinator": "collaboration_coordinator",
+                "workflow_router": "workflow_router",
+                "END": END
+            }
+        )
+        
+        workflow.add_conditional_edges(
+            "dual_agent_collaboration",
+            self.router_nodes.agent_condition,
+            {
+                "requirement_analysis": "requirement_analysis",
+                "swot_analysis": "swot_analysis",
+                "business_canvas": "business_canvas", 
+                "policy_matching": "policy_matching",
+                "incubator_recommendation": "incubator_recommendation",
+                "entrepreneurship_guidance": "entrepreneurship_guidance",
+                "scoring_analysis": "scoring_analysis",
+                "collaboration_coordinator": "collaboration_coordinator",
+                "workflow_router": "workflow_router",
+                "END": END
+            }
+        )
+        
+        workflow.add_conditional_edges(
+            "collaboration_coordinator",
+            self.router_nodes.agent_condition,
+            {
+                "requirement_analysis": "requirement_analysis",
+                "swot_analysis": "swot_analysis",
+                "business_canvas": "business_canvas",
+                "policy_matching": "policy_matching", 
+                "incubator_recommendation": "incubator_recommendation",
+                "entrepreneurship_guidance": "entrepreneurship_guidance",
+                "scoring_analysis": "scoring_analysis",
+                "workflow_router": "workflow_router",
+                "END": END
+            }
+        )
         
         return workflow
     

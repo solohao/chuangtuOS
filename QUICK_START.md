@@ -1,221 +1,203 @@
-# 🚀 快速启动指南
+# 🚀 创业星球快速启动指南
 
-## 项目结构概览
+## 📋 启动方式总结
 
-```
-startup-planet/
-├── frontend/           # React前端应用
-├── backend/           # 后端服务集合
-│   ├── joyagent-core/ # JoyAgent Java后端
-│   ├── genie-client/  # Python API客户端
-│   ├── genie-tool/    # Python工具服务
-│   ├── startup-agents/ # 自定义创业Agent
-│   └── ui/            # JoyAgent原生UI
-├── shared/            # 共享类型和常量
-└── docker/            # Docker配置
-```
-
-## 🔧 环境准备
-
-### 必需软件
-- **Node.js** >= 18.0.0
-- **Java** >= 17 (推荐OpenJDK)
-- **Python** >= 3.9
-- **pnpm** >= 8.0.0
-- **Maven** >= 3.6 (通常Java安装包含)
-
-### 可选软件
-- **Docker** & **Docker Compose** (用于容器化部署)
-- **Git** (用于版本控制)
-
-## ⚡ 快速启动
-
-### 方式一：开发模式 (推荐)
+### 方式1：统一启动所有后端服务（推荐）
 
 ```bash
-# 1. 克隆项目
-git clone https://github.com/solohao/chuangyexingqiu.git
-cd chuangyexingqiu
+# 启动所有Python后端服务（RAG服务已简化为前端直接调用）
+python start_backend.py
 
-# 2. 安装根目录依赖
-npm install
+# 启动特定服务
+python start_backend.py --services joyagent-core genie-client
 
-# 3. 启动前端 (终端1)
-cd frontend
-pnpm install
-pnpm run dev
-# 前端将在 http://localhost:3000 启动
-
-# 4. 启动Java后端 (终端2)
-cd backend/joyagent-core
-./mvnw spring-boot:run
-# 后端将在 http://localhost:8080 启动
-
-# 5. 启动Python服务 (终端3)
-cd backend/genie-client
-python server.py
-# 客户端服务将在 http://localhost:1601 启动
-
-# 6. 启动工具服务 (终端4)
-cd backend/genie-tool
-python server.py
-# 工具服务将在 http://localhost:1602 启动
+# 查看帮助
+python start_backend.py --help
 ```
 
-### 方式二：一键启动 (需要安装concurrently)
+**包含的服务：**
+- `joyagent-core` - 智能体核心服务 (端口: 8080)
+- `genie-tool` - Python工具服务 (端口: 1601) 
+- `genie-client` - Python客户端服务 (端口: 8188)
+- ~~`rag-service`~~ - RAG知识库服务已简化为前端直接调用MiniMax-M1
+
+### 方式2：分别启动各服务
 
 ```bash
-# 安装根目录依赖
-npm install
+# 前端服务
+cd frontend && pnpm run dev  # 端口: 3000
 
-# 一键启动所有服务
-npm run dev
+# 智能体核心服务
+cd backend/joyagent-core/src/main/python && python -m com.jd.genie.GenieApplication  # 端口: 8080
+
+# 工具服务
+cd backend/genie-tool && python server.py  # 端口: 1601
+
+# 客户端服务  
+cd backend/genie-client && python server.py  # 端口: 8188
+
+# RAG知识服务
+cd backend/rag-service && python main.py  # 端口: 1603
 ```
 
-### 方式三：Docker部署
+### 方式3：Docker部署
 
 ```bash
-# 构建并启动所有服务
-npm run docker:up
+# 启动开发环境
+docker-compose -f docker/docker-compose.dev.yml up -d
 
-# 或者手动执行
-cd docker
-docker-compose up -d
-
-# 查看服务状态
-docker-compose ps
-
-# 停止服务
-npm run docker:down
+# 只启动RAG服务
+docker-compose -f docker/docker-compose.dev.yml up -d rag-service-dev
 ```
 
-## 🔑 环境配置
+## 🔧 RAG知识服务配置
 
-### 前端配置
-在 `frontend/` 目录创建 `.env.local` 文件：
+### 1. 环境配置
 
 ```bash
-# Supabase配置
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-
-# 高德地图配置
-VITE_AMAP_KEY=your_amap_api_key
-
-# JoyAgent后端配置
-VITE_JOYAGENT_API_URL=http://localhost:8080
-
-# 环境标识
-VITE_APP_ENV=development
+cd backend/rag-service
+cp .env.example .env
 ```
 
-**注意**: 如果你的根目录已经有 `.env.local` 文件，需要复制到前端目录：
+编辑 `.env` 文件，配置ModelScope API密钥：
 ```bash
-cp .env.local frontend/.env.local
+MODELSCOPE_ACCESS_TOKEN=your_modelscope_api_key_here
+GLM45_MODEL=ZhipuAI/GLM-4.5
 ```
 
-### 后端配置
-编辑 `backend/joyagent-core/src/main/resources/application.yml`：
-
-```yaml
-# OpenAI配置
-openai:
-  api-key: your_openai_api_key
-  base-url: https://api.openai.com/v1
-
-# MCP服务配置
-mcp_server_url: "http://localhost:1601/sse"
-
-# 服务端口
-server:
-  port: 8080
-
-# 数据库配置 (如果需要)
-spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/startup_planet
-    username: your_username
-    password: your_password
-```
-
-### Python服务配置
-在 `backend/genie-tool/` 目录创建 `.env` 文件：
+### 2. 安装依赖
 
 ```bash
-# 从 .env_template 复制并修改
-cp .env_template .env
-
-# 编辑 .env 文件
-OPENAI_API_KEY=your_openai_api_key
-OPENAI_BASE_URL=https://api.openai.com/v1
+pip install -r backend/rag-service/requirements.txt
 ```
 
-## 🌐 访问地址
+### 3. 验证服务
 
-启动成功后，可以通过以下地址访问：
+访问以下地址验证RAG服务（开发环境示例）：
+- 健康检查: ${RAG_SERVICE_URL}/health
+- API文档: ${RAG_SERVICE_URL}/docs
+- 服务状态: ${RAG_SERVICE_URL}/api/v1/status
 
-- **前端应用**: http://localhost:3000
-- **JoyAgent后端**: http://localhost:8080
-- **JoyAgent原生UI**: http://localhost:3004 (如果启动)
-- **Python客户端**: http://localhost:1601
-- **Python工具服务**: http://localhost:1602
+注意：实际URL会根据环境配置自动生成，开发环境默认为 http://localhost:1603
 
-## 🔍 验证安装
+## 📚 知识库导入
 
-### 检查前端
-访问 http://localhost:3000，应该能看到创业星球的主页。
+### 快速导入示例
 
-### 检查后端
-访问 http://localhost:8080/actuator/health，应该返回：
-```json
-{"status":"UP"}
-```
-
-### 检查Python服务
-访问 http://localhost:1601/health，应该返回健康状态。
-
-## 🐛 常见问题
-
-### 端口冲突
-如果遇到端口被占用，可以修改配置文件中的端口号：
-- 前端: `frontend/vite.config.ts` 中的 `server.port`
-- 后端: `backend/joyagent-core/src/main/resources/application.yml` 中的 `server.port`
-
-### Java版本问题
-确保使用Java 17或更高版本：
 ```bash
-java -version
+cd backend/rag-service
+
+# 导入单个文件
+python tools/import_knowledge.py --file docs/startup_guide.txt --category startup_guidance
+
+# 导入目录
+python tools/import_knowledge.py --directory docs/knowledge --category general
+
+# 从配置文件批量导入
+python tools/import_knowledge.py --config tools/import_config_example.json
 ```
 
-### Python依赖问题
-如果Python服务启动失败，尝试：
+### 知识库管理
+
 ```bash
-cd backend/genie-client
-pip install -r requirements.txt  # 如果有的话
-# 或者
-python -m pip install fastapi uvicorn
+# 查看状态
+python tools/manage_knowledge.py status
+
+# 列出文档
+python tools/manage_knowledge.py list
+
+# 测试搜索
+python tools/manage_knowledge.py search "创业风险"
+
+# 测试GLM4.5集成
+python tools/test_glm45.py
 ```
 
-### 权限问题 (Linux/Mac)
-如果遇到权限问题，给启动脚本添加执行权限：
+## 🌐 服务访问地址
+
+启动成功后，可以访问以下地址：
+
+| 服务 | 开发环境地址 | 说明 |
+|------|------|------|
+| 前端应用 | ${PROTOCOL}://${DOMAIN_HOST}${FRONTEND_PORT} | React前端界面 |
+| 智能体核心 | ${BASE_URL} | 创业引导智能体 |
+| 工具服务 | ${GENIE_TOOL_URL} | Python工具服务 |
+| 客户端服务 | ${GENIE_CLIENT_URL} | Python客户端服务 |
+| RAG知识库 | ${RAG_SERVICE_URL} | 知识检索服务 |
+| RAG API文档 | ${RAG_SERVICE_URL}/docs | RAG服务API文档 |
+
+注意：实际地址会根据环境配置自动生成。开发环境示例：
+- 前端：http://localhost:3000
+- 后端：http://localhost:8080
+- 工具服务：http://localhost:1601
+
+## ⚠️ 常见问题
+
+### 1. 端口被占用
 ```bash
-chmod +x backend/joyagent-core/mvnw
-chmod +x backend/start_genie.sh
+# 检查端口占用
+netstat -an | grep 1603
+
+# 修改端口（在.env文件中）
+RAG_SERVICE_PORT=1604
 ```
 
-## 📚 下一步
+### 2. ModelScope API密钥未配置
+确保在 `backend/rag-service/.env` 文件中设置了正确的 `MODELSCOPE_ACCESS_TOKEN`
 
-1. 查看 [开发文档](docs/README.md)
-2. 了解 [API接口](docs/05-api/)
-3. 学习 [自定义Agent开发](docs/04-development/)
-4. 参与 [贡献指南](CONTRIBUTING.md)
+### 3. 依赖安装失败
+```bash
+# 使用国内镜像
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+### 4. 服务启动失败
+检查Python版本（需要3.9+）：
+```bash
+python --version
+```
+
+## 🧪 测试验证
+
+### 1. 基础功能测试
+```bash
+cd backend/rag-service
+python test_rag.py
+```
+
+### 2. GLM4.5集成测试
+```bash
+python tools/test_glm45.py
+```
+
+### 3. API测试
+```bash
+# 健康检查（开发环境示例）
+curl http://localhost:1603/health
+
+# 搜索测试（开发环境示例）
+curl -X POST "http://localhost:1603/api/v1/search" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "创业风险", "top_k": 3}'
+
+# 生产环境请使用配置的域名，例如：
+# curl https://chuangyexingqiu.guangliangzhisuan.com:1603/health
+```
+
+## 📖 详细文档
+
+- **RAG服务详细指南**: [backend/rag-service/STARTUP_GUIDE.md](backend/rag-service/STARTUP_GUIDE.md)
+- **RAG服务README**: [backend/rag-service/README.md](backend/rag-service/README.md)
+- **项目文档中心**: [docs/README.md](docs/README.md)
 
 ## 🆘 获取帮助
 
-- 查看 [项目文档](docs/)
-- 提交 [Issue](https://github.com/solohao/chuangyexingqiu/issues)
-- 参考 [JoyAgent文档](backend/README.joyagent.md)
+如果遇到问题：
+1. 查看服务日志输出
+2. 检查端口是否被占用
+3. 确认环境配置是否正确
+4. 运行测试脚本验证功能
 
 ---
 
-🎉 **恭喜！** 你已经成功启动了创业星球项目！
+**快速启动完成！** 🎉 现在你可以开始使用创业星球的智能体系统和RAG知识库服务了。

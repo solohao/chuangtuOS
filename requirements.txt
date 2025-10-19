@@ -1,40 +1,53 @@
 # ===========================================
 # 创业星球多智能体系统 - 依赖包配置
+# 基于项目实际配置的版本要求 (更新日期: 2025-01-31)
 # ===========================================
 
 # ===========================================
-# Java环境依赖 (JoyAgent-Core服务)
+# 前端依赖 (Node.js/React)
 # ===========================================
 # 
-# Java环境要求：
-# - Java JDK 11+ (推荐 OpenJDK 17)
-# - Apache Maven 3.6+
-#
-# Windows安装命令：
-# 1. 安装Java (使用Scoop):
-#    iwr -useb get.scoop.sh | iex
-#    scoop bucket add java
-#    scoop install openjdk17
-# 2. 安装Maven (手动安装):
-#    下载: https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.zip
-#    解压到: C:\maven\apache-maven-3.9.9
-#    添加到PATH: C:\maven\apache-maven-3.9.9\bin
-#
-# 已安装版本：
-# - Java: OpenJDK 17.0.2
-# - Maven: 3.9.9
-#
-# 验证安装：
-# java -version
-# mvn -version
-#
-# Maven国内镜像配置 (可选，加速依赖下载):
-# 在 %USERPROFILE%\.m2\settings.xml 中配置阿里云镜像
-#
-# ===========================================
-# Python依赖包
-# ===========================================
+# Node.js环境要求：
+# - Node.js >= 20.0.0 (当前测试版本: v22.14.0)
+# - pnpm >= 8.0.0 (当前版本: 10.12.3, 推荐) 或 npm >= 9.0.0
+# - TypeScript >= 5.2.2
+# - Vite >= 5.0.8
 
+# 核心前端依赖 (基于 frontend/package.json)：
+# - react@^18.2.0 (React核心库)
+# - react-dom@^18.2.0 (React DOM渲染)
+# - typescript@^5.2.2 (TypeScript支持)
+# - vite@^5.0.8 (构建工具)
+# - @vitejs/plugin-react@^4.2.1 (Vite React插件)
+# 
+# UI和交互库：
+# - leaflet@^1.9.4 (地图组件)
+# - @types/leaflet@^1.9.20 (Leaflet TypeScript类型)
+# - tailwindcss@^3.4.0 (CSS框架)
+# - framer-motion@^12.23.6 (动画库)
+# - lucide-react@^0.525.0 (图标库)
+# - @radix-ui/react-slot@^1.2.3 (UI组件基础)
+# - class-variance-authority@^0.7.1 (样式变体管理)
+# - clsx@^2.1.1 (条件样式类名)
+# - tailwind-merge@^3.3.1 (Tailwind类名合并)
+#
+# 路由和状态管理：
+# - react-router-dom@^6.22.0 (路由管理)
+# - zustand@^4.5.0 (状态管理)
+#
+# 数据和服务：
+# - @supabase/supabase-js@^2.39.3 (数据库客户端)
+# - react-dropzone@^14.3.8 (文件上传组件)
+#
+# 开发工具：
+# - eslint@^8.55.0 (代码检查)
+# - @typescript-eslint/eslint-plugin@^6.14.0 (TypeScript ESLint插件)
+# - @typescript-eslint/parser@^6.14.0 (TypeScript ESLint解析器)
+# - eslint-plugin-react-hooks@^4.6.0 (React Hooks ESLint规则)
+# - eslint-plugin-react-refresh@^0.4.5 (React刷新ESLint规则)
+# - autoprefixer@^10.4.16 (CSS自动前缀)
+# - postcss@^8.4.32 (CSS后处理器)
+#
 # 系统管理和进程监控
 psutil>=5.9.0
 
@@ -66,52 +79,33 @@ starlette>=0.27.0
 # 开发和调试工具
 rich>=13.0.0
 
-# 可选：如果需要更高级的进程管理
-supervisor>=4.2.0
-
-# 可选：如果需要配置文件解析
-pyyaml>=6.0.0
-toml>=0.10.0
-
-# 可选：如果需要数据库支持
-sqlalchemy>=2.0.0
-alembic>=1.11.0
-
-# 可选：如果需要缓存
-redis>=4.5.0
-
-# 可选：如果需要消息队列
-celery>=5.3.0
-
 # ===========================================
 # AI和多智能体系统依赖
 # ===========================================
 
-# OpenAI API客户端
-openai>=1.3.0
+# OpenAI API客户端 (基于实际项目配置)
+openai>=1.93.0
 
-# 其他AI模型API支持
-anthropic>=0.7.0
+# 大语言模型统一接口
+litellm>=1.74.0
 
-# LangChain框架和LangGraph工作流
+# 模型上下文协议 (MCP)
+mcp==1.9.4
+
+# LangChain框架和LangGraph工作流 (可选扩展)
 langchain>=0.1.0
 langchain-openai>=0.0.5
 langchain-community>=0.0.10
 langgraph>=0.0.40
 langchain-core>=0.1.0
 
-# 向量数据库和嵌入
-chromadb>=0.4.0
-sentence-transformers>=2.2.0
-
-# 智能体框架 (暂时不需要)
-# autogen>=0.2.0
 
 # 文本分割和处理
 tiktoken>=0.5.0
 
 # JSON处理和验证
 jsonschema>=4.17.0
+json-repair>=0.47.6
 
 # 异步任务处理
 asyncio-mqtt>=0.13.0
@@ -119,77 +113,56 @@ asyncio-mqtt>=0.13.0
 # WebSocket支持 (用于实时通信)
 websockets>=11.0.0
 
-# 数据科学和分析
+# 数据科学和分析 (基于genie-tool配置)
 numpy>=1.24.0
-pandas>=2.0.0
-
-# 机器学习工具
-scikit-learn>=1.3.0
-
-# 自然语言处理
-nltk>=3.8.0
-spacy>=3.6.0
-
-# 图像处理 (如果需要多模态AI)
-pillow>=10.0.0
-
-# 音频处理 (如果需要语音AI)
-speechrecognition>=3.10.0
-pydub>=0.25.0
-
-# 网络爬虫和数据获取
-beautifulsoup4>=4.12.0
-scrapy>=2.10.0
+pandas>=2.3.0
+matplotlib>=3.10.0
 
 # 时间处理
 python-dateutil>=2.8.0
 
-# 加密和安全
-cryptography>=41.0.0
-pyjwt>=2.8.0
-
-# 配置管理
+# 配置文件处理
 configparser>=5.3.0
-
-# 多线程和并发 (Python 3.2+ 内置，无需安装)
-# concurrent.futures 已内置
 
 # 内存优化
 memory-profiler>=0.61.0
 
+# 智能代理框架
+smolagents>=1.19.0
+
 # ===========================================
-# 后端服务特定依赖 (Genie-Tool & Genie-Client)
+# Python后端服务依赖 (Genie-Tool & Genie-Client)
 # ===========================================
+# 基于 backend/genie-client/pyproject.toml 和 backend/genie-tool/pyproject.toml
+
+# Web框架核心 (基于实际配置版本)
+fastapi>=0.115.12
+uvicorn[standard]>=0.35.0
 
 # 服务器发送事件支持
 sse-starlette>=2.4.1
 
-# JSON修复工具
-json-repair>=0.47.6
-
-# 大语言模型统一接口
-litellm>=1.74.0
-
-# 数据可视化
-matplotlib>=3.10.0
-
-# Excel文件处理
-openpyxl>=3.1.5
-
-# 多部分表单数据处理
-python-multipart>=0.0.20
-
-# 小型智能体框架
-smolagents>=1.19.0
-
-# SQL模型
+# 数据模型和验证 (基于实际配置)
+pydantic>=2.11.7
 sqlmodel>=0.0.24
 
-# 模型上下文协议
-mcp==1.9.4
-
-# 异步SQLite
+# 数据库支持
 aiosqlite>=0.21.0
+
+# 文件和数据处理
+openpyxl>=3.1.5
+python-multipart>=0.0.20
+PyPDF2>=3.0.0
+
+# 网页解析
+beautifulsoup4>=4.13.4
+
+# 系统工具
+pyfiglet>=1.0.3
+greenlet>=3.2.3
+
+# 类型注解扩展
+typing-extensions>=4.0.0
 
 # 数学和图形处理相关依赖
 contourpy>=1.0.1
@@ -201,34 +174,72 @@ pyparsing>=2.3.1
 # Excel文件处理相关
 et-xmlfile>=2.0.0
 
-# ===========================================
-# JoyAgent-Core Python版本特定依赖
-# ===========================================
-
-# 异步编程支持 (Python 3.4+ 内置)
-# asyncio>=3.4.3
-
-# 类型注解扩展
-typing-extensions>=4.0.0
-
-# 模板引擎 (如果需要)
-jinja2>=3.1.0
-
-# 数据类支持 (Python 3.7+ 内置)
-# dataclasses>=0.6
-
-# 注意：以下依赖已在上面的通用依赖中包含：
-# - loguru>=0.7.0 (日志管理)
-# - pydantic>=2.0.0 (数据验证和序列化)
-# - asyncio (Python内置异步编程库)
-# - typing-extensions>=4.0.0 (类型注解扩展)
 
 # ===========================================
-# 安装说明
+# 安装指南
 # ===========================================
-# 
-# 使用国内镜像源安装所有Python依赖：
-# pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple/
-#
-# 或者使用阿里云镜像：
-# pip install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple/
+
+# 1. 前端依赖安装：
+#    cd frontend
+#    pnpm install  # 推荐使用pnpm
+#    # 或者使用 npm install
+
+# 2. Python后端依赖安装：
+#    # 创建虚拟环境 (推荐)
+#    python -m venv venv
+#    source venv/bin/activate  # Linux/Mac
+#    # 或 venv\Scripts\activate  # Windows
+#    
+#    # 安装依赖
+#    pip install -r requirements.txt
+#    
+#    # 或者使用uv (更快的包管理器)
+#    pip install uv
+#    uv pip install -r requirements.txt
+
+# 3. Java后端依赖安装：
+#    cd backend/joyagent-core
+#    ./mvnw clean install  # Linux/Mac
+#    # 或 mvnw.cmd clean install  # Windows
+
+# 4. 环境配置：
+#    # 复制环境配置文件
+#    cp .env.example .env.local
+#    # 编辑 .env.local 文件，填入你的API密钥
+
+# 5. 启动服务：
+#    # 方式1: 一键启动所有服务
+#    npm run dev
+#    
+#    # 方式2: 分别启动各服务
+#    # 前端 (终端1)
+#    cd frontend && pnpm run dev
+#    
+#    # Java后端 (终端2)  
+#    cd backend/joyagent-core && ./mvnw spring-boot:run
+#    
+#    # Python服务 (终端3)
+#    cd backend/genie-client && python server.py
+#    
+#    # Python工具服务 (终端4)
+#    cd backend/genie-tool && python server.py
+
+# 6. Docker部署 (可选)：
+#    docker-compose up -d
+
+# ===========================================
+# 故障排除
+# ===========================================
+
+# 常见问题：
+# 1. Node.js版本过低：请升级到18.0.0或更高版本
+# 2. Python版本不兼容：确保使用Python 3.10-3.13
+# 3. Java版本问题：确保使用Java 17或更高版本
+# 4. 端口冲突：检查8080, 3000, 1601, 1602端口是否被占用
+# 5. 权限问题：在Linux/Mac上给脚本添加执行权限 chmod +x
+# 6. TypeScript错误：运行 pnpm install 重新安装依赖
+
+# 更多帮助请参考：
+# - README.md
+# - QUICK_START.md
+# - docs/ 目录下的文档

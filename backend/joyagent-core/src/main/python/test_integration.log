@@ -1,0 +1,930 @@
+2025-08-05 16:53:49.656 | INFO     | __main__:run_all_tests:162 - 开始运行所有集成测试...
+2025-08-05 16:53:49.656 | INFO     | __main__:run_all_tests:173 - 运行测试: 智能体基础功能
+2025-08-05 16:53:49.656 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:53:49.656 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:53:49.656 | ERROR    | __main__:test_entrepreneurship_agent:73 - 集成测试失败: 'StartupValidationStateMachine' object has no attribute 'register_state'
+2025-08-05 16:53:49.663 | ERROR    | __main__:test_entrepreneurship_agent:75 - 错误详情: Traceback (most recent call last):
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\test_integration.py", line 25, in test_entrepreneurship_agent
+    agent = EntrepreneurshipGuidanceAgent()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\EntrepreneurshipGuidanceAgent.py", line 330, in __init__
+    self.state_machine.register_state("clarification", self.clarification_state)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StartupValidationStateMachine' object has no attribute 'register_state'
+
+2025-08-05 16:53:49.663 | INFO     | __main__:run_all_tests:177 - 测试 智能体基础功能 失败
+2025-08-05 16:53:49.663 | INFO     | __main__:run_all_tests:173 - 运行测试: 状态机转换
+2025-08-05 16:53:49.663 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 16:53:49.663 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:53:49.663 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:53:49.663 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:53:49.663 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 16:53:49.663 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:53:49.663 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:53:49.663 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:53:49.663 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:53:49.665 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:53:49.665 | ERROR    | __main__:test_state_machine_transitions:112 - 状态机转换测试失败: 'StartupValidationStateMachine' object has no attribute 'register_state'
+2025-08-05 16:53:49.665 | INFO     | __main__:run_all_tests:177 - 测试 状态机转换 失败
+2025-08-05 16:53:49.665 | INFO     | __main__:run_all_tests:173 - 运行测试: 组件集成
+2025-08-05 16:53:49.665 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:53:49.665 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:53:49.665 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:53:49.665 | ERROR    | __main__:test_component_integration:157 - 组件集成测试失败: 'HypothesisManager' object has no attribute 'add_hypothesis'
+2025-08-05 16:53:49.665 | INFO     | __main__:run_all_tests:177 - 测试 组件集成 失败
+2025-08-05 16:53:49.666 | INFO     | __main__:run_all_tests:183 - ==================================================
+2025-08-05 16:53:49.666 | INFO     | __main__:run_all_tests:184 - 测试结果摘要:
+2025-08-05 16:53:49.666 | INFO     | __main__:run_all_tests:187 - 智能体基础功能: ❌ 失败
+2025-08-05 16:53:49.666 | INFO     | __main__:run_all_tests:187 - 状态机转换: ❌ 失败
+2025-08-05 16:53:49.666 | INFO     | __main__:run_all_tests:187 - 组件集成: ❌ 失败
+2025-08-05 16:53:49.666 | INFO     | __main__:run_all_tests:192 - 总体结果: 0/3 测试通过
+2025-08-05 16:53:49.667 | INFO     | __main__:run_all_tests:193 - ==================================================
+2025-08-05 16:56:22.870 | INFO     | __main__:run_all_tests:181 - 开始运行所有集成测试...
+2025-08-05 16:56:22.871 | INFO     | __main__:run_all_tests:192 - 运行测试: 智能体基础功能
+2025-08-05 16:56:22.871 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 16:56:22.871 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 16:56:22.871 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:56:22.872 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:56:22.872 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:56:22.873 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 16:56:22.873 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:56:22.873 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:56:22.873 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:56:22.873 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:56:22.873 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:56:22.874 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 16:56:22.874 | ERROR    | __main__:test_entrepreneurship_agent:73 - 集成测试失败: 'StartupValidationStateMachine' object has no attribute 'get_current_state_name'
+2025-08-05 16:56:22.877 | ERROR    | __main__:test_entrepreneurship_agent:75 - 错误详情: Traceback (most recent call last):
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\test_integration.py", line 25, in test_entrepreneurship_agent
+    agent = EntrepreneurshipGuidanceAgent()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\EntrepreneurshipGuidanceAgent.py", line 357, in __init__
+    logger.info(f"状态机初始化完成，当前状态: {self.state_machine.get_current_state_name()}")
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StartupValidationStateMachine' object has no attribute 'get_current_state_name'. Did you mean: 'get_current_state'?
+
+2025-08-05 16:56:22.878 | INFO     | __main__:run_all_tests:196 - 测试 智能体基础功能 失败
+2025-08-05 16:56:22.879 | INFO     | __main__:run_all_tests:192 - 运行测试: 状态机转换
+2025-08-05 16:56:22.879 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 16:56:22.879 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:56:22.880 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:56:22.880 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:56:22.881 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 16:56:22.881 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:56:22.881 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:56:22.882 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:56:22.882 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:56:22.882 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:56:22.883 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 16:56:22.883 | ERROR    | __main__:test_state_machine_transitions:128 - 状态机转换测试失败: 'StartupValidationStateMachine' object has no attribute 'get_current_state_name'
+2025-08-05 16:56:22.883 | INFO     | __main__:run_all_tests:196 - 测试 状态机转换 失败
+2025-08-05 16:56:22.883 | INFO     | __main__:run_all_tests:192 - 运行测试: 组件集成
+2025-08-05 16:56:22.884 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:56:22.884 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:56:22.884 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:56:22.884 | INFO     | com.startup.agents.managers.HypothesisManager:import_hypothesis_data:123 - 成功导入 4 个假设
+2025-08-05 16:56:22.884 | INFO     | __main__:test_component_integration:153 - 导入假设成功: ['problem_solution_fit_pain_point_existence', 'problem_solution_fit_pain_intensity', 'problem_solution_fit_solution_effectiveness', 'problem_solution_fit_alternative_analysis']
+2025-08-05 16:56:22.884 | ERROR    | __main__:test_component_integration:176 - 组件集成测试失败: 'ValidationEngine' object has no attribute 'recommend_validation_methods'
+2025-08-05 16:56:22.886 | INFO     | __main__:run_all_tests:196 - 测试 组件集成 失败
+2025-08-05 16:56:22.886 | INFO     | __main__:run_all_tests:202 - ==================================================
+2025-08-05 16:56:22.887 | INFO     | __main__:run_all_tests:203 - 测试结果摘要:
+2025-08-05 16:56:22.887 | INFO     | __main__:run_all_tests:206 - 智能体基础功能: ❌ 失败
+2025-08-05 16:56:22.887 | INFO     | __main__:run_all_tests:206 - 状态机转换: ❌ 失败
+2025-08-05 16:56:22.887 | INFO     | __main__:run_all_tests:206 - 组件集成: ❌ 失败
+2025-08-05 16:56:22.887 | INFO     | __main__:run_all_tests:211 - 总体结果: 0/3 测试通过
+2025-08-05 16:56:22.888 | INFO     | __main__:run_all_tests:212 - ==================================================
+2025-08-05 16:57:02.111 | INFO     | __main__:run_all_tests:181 - 开始运行所有集成测试...
+2025-08-05 16:57:02.111 | INFO     | __main__:run_all_tests:192 - 运行测试: 智能体基础功能
+2025-08-05 16:57:02.112 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 16:57:02.112 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 16:57:02.112 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:57:02.112 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:57:02.112 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:57:02.112 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 16:57:02.112 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:57:02.113 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:57:02.113 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:57:02.113 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:57:02.113 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:57:02.113 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 16:57:02.113 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 16:57:02.113 | INFO     | __main__:test_entrepreneurship_agent:26 - 智能体创建成功
+2025-08-05 16:57:02.113 | ERROR    | __main__:test_entrepreneurship_agent:73 - 集成测试失败: 'ClarificationState' object has no attribute 'get_state_summary'
+2025-08-05 16:57:02.115 | ERROR    | __main__:test_entrepreneurship_agent:75 - 错误详情: Traceback (most recent call last):
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\test_integration.py", line 29, in test_entrepreneurship_agent
+    current_state = agent.get_current_state_info()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\EntrepreneurshipGuidanceAgent.py", line 505, in get_current_state_info
+    "state_summary": current_state_instance.get_state_summary() if current_state_instance else {},
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'ClarificationState' object has no attribute 'get_state_summary'
+
+2025-08-05 16:57:02.116 | INFO     | __main__:run_all_tests:196 - 测试 智能体基础功能 失败
+2025-08-05 16:57:02.117 | INFO     | __main__:run_all_tests:192 - 运行测试: 状态机转换
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 16:57:02.117 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: clarification -> hypothesis_formation
+2025-08-05 16:57:02.141 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: clarification -> hypothesis_formation (触发: test_transition)
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: clarification -> hypothesis_formation
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: hypothesis_formation -> validation_design
+2025-08-05 16:57:02.141 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: hypothesis_formation -> validation_design (触发: test_transition)
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: hypothesis_formation -> validation_design
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_design -> validation_execution
+2025-08-05 16:57:02.141 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_design -> validation_execution (触发: test_transition)
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_design -> validation_execution
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_execution -> learning_summary
+2025-08-05 16:57:02.141 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_execution -> learning_summary (触发: test_transition)
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_execution -> learning_summary
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: learning_summary -> hypothesis_formation
+2025-08-05 16:57:02.141 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: learning_summary -> hypothesis_formation (触发: test_transition)
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: learning_summary -> hypothesis_formation
+2025-08-05 16:57:02.141 | INFO     | __main__:test_state_machine_transitions:124 - 状态机转换测试完成
+2025-08-05 16:57:02.141 | INFO     | __main__:run_all_tests:196 - 测试 状态机转换 通过
+2025-08-05 16:57:02.141 | INFO     | __main__:run_all_tests:192 - 运行测试: 组件集成
+2025-08-05 16:57:02.141 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 16:57:02.141 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 16:57:02.141 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 16:57:02.141 | INFO     | com.startup.agents.managers.HypothesisManager:import_hypothesis_data:123 - 成功导入 4 个假设
+2025-08-05 16:57:02.141 | INFO     | __main__:test_component_integration:153 - 导入假设成功: ['problem_solution_fit_pain_point_existence', 'problem_solution_fit_pain_intensity', 'problem_solution_fit_solution_effectiveness', 'problem_solution_fit_alternative_analysis']
+2025-08-05 16:57:02.141 | ERROR    | __main__:test_component_integration:176 - 组件集成测试失败: ValidationEngine.design_validation_plan() missing 1 required positional argument: 'dimension'
+2025-08-05 16:57:02.141 | INFO     | __main__:run_all_tests:196 - 测试 组件集成 失败
+2025-08-05 16:57:02.141 | INFO     | __main__:run_all_tests:202 - ==================================================
+2025-08-05 16:57:02.141 | INFO     | __main__:run_all_tests:203 - 测试结果摘要:
+2025-08-05 16:57:02.141 | INFO     | __main__:run_all_tests:206 - 智能体基础功能: ❌ 失败
+2025-08-05 16:57:02.146 | INFO     | __main__:run_all_tests:206 - 状态机转换: ✅ 通过
+2025-08-05 16:57:02.146 | INFO     | __main__:run_all_tests:206 - 组件集成: ❌ 失败
+2025-08-05 16:57:02.146 | INFO     | __main__:run_all_tests:211 - 总体结果: 1/3 测试通过
+2025-08-05 16:57:02.146 | INFO     | __main__:run_all_tests:212 - ==================================================
+2025-08-05 17:00:08.768 | INFO     | __main__:run_all_tests:183 - 开始运行所有集成测试...
+2025-08-05 17:00:08.768 | INFO     | __main__:run_all_tests:194 - 运行测试: 智能体基础功能
+2025-08-05 17:00:08.768 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:00:08.768 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 17:00:08.773 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 17:00:08.773 | INFO     | __main__:test_entrepreneurship_agent:26 - 智能体创建成功
+2025-08-05 17:00:08.773 | INFO     | __main__:test_entrepreneurship_agent:30 - 当前状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 17:00:08.774 | INFO     | __main__:test_entrepreneurship_agent:35 - 测试输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习
+2025-08-05 17:00:08.792 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:process_user_input:370 - 开始处理用户输入，当前状态: clarification
+2025-08-05 17:00:08.793 | INFO     | com.startup.agents.state_machine.states.ClarificationState:process:28 - 澄清状态处理用户输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习...
+2025-08-05 17:00:08.793 | INFO     | com.startup.agents.state_machine.states.ClarificationState:_should_clarify:120 - 澄清判断完成: True
+2025-08-05 17:00:08.794 | INFO     | __main__:test_entrepreneurship_agent:41 - 处理结果: {'type': 'state_result', 'state': 'clarification', 'message': 'Error: LLM service not available: API key not configured', 'data': {'need_clarification': True, 'clarification_decision': {'need_clarification': True, 'reason': '基于文本分析判断需要澄清'}, 'clarification_attempts': 1, 'next_state': 'clarification'}, 'success': True}
+2025-08-05 17:00:08.794 | ERROR    | com.startup.agents.EntrepreneurshipGuidanceAgent:_update_dashboard_data:494 - 更新仪表板数据失败: 'HypothesisManager' object has no attribute 'get_hypothesis_statistics'
+2025-08-05 17:00:08.794 | INFO     | __main__:test_entrepreneurship_agent:44 - 测试状态转换...
+2025-08-05 17:00:08.795 | INFO     | __main__:test_entrepreneurship_agent:48 - 最终状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 17:00:08.795 | INFO     | __main__:test_entrepreneurship_agent:52 - 仪表板数据: {
+  "hypothesis_scores": {
+    "problem_solution_fit": {
+      "pain_point_existence": 0.0,
+      "pain_intensity": 0.0,
+      "solution_effectiveness": 0.0,
+      "alternative_analysis": 0.0
+    },
+    "product_market_fit": {
+      "market_size": 0.0,
+      "market_growth": 0.0,
+      "user_acquisition": 0.0,
+      "competitive_positioning": 0.0
+    },
+    "business_model_fit": {
+      "payment_willingness": 0.0,
+      "pricing_strategy": 0.0,
+      "revenue_model": 0.0,
+      "profitability": 0.0
+    },
+    "execution_fit": {
+      "technical_feasibility": 0.0,
+      "team_capability": 0.0,
+      "resource_adequacy": 0.0,
+      "timing_validation": 0.0
+    }
+  },
+  "validation_progress": {
+    "overall_completeness": 0.0,
+    "need_layer_completeness": 0.0,
+    "market_layer_completeness": 0.0,
+    "business_layer_completeness": 0.0,
+    "execution_layer_completeness": 0.0,
+    "collected_dimensions": [],
+    "missing_dimensions": []
+  },
+  "risk_alerts": [],
+  "next_validation_steps": []
+}
+2025-08-05 17:00:08.795 | INFO     | __main__:test_entrepreneurship_agent:55 - 测试核心组件...
+2025-08-05 17:00:08.795 | ERROR    | __main__:test_entrepreneurship_agent:73 - 集成测试失败: 'HypothesisManager' object has no attribute 'get_hypothesis_statistics'
+2025-08-05 17:00:08.798 | ERROR    | __main__:test_entrepreneurship_agent:75 - 错误详情: Traceback (most recent call last):
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\test_integration.py", line 58, in test_entrepreneurship_agent
+    hypothesis_stats = agent.hypothesis_manager.get_hypothesis_statistics()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'HypothesisManager' object has no attribute 'get_hypothesis_statistics'
+
+2025-08-05 17:00:08.798 | INFO     | __main__:run_all_tests:198 - 测试 智能体基础功能 失败
+2025-08-05 17:00:08.798 | INFO     | __main__:run_all_tests:194 - 运行测试: 状态机转换
+2025-08-05 17:00:08.798 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 17:00:08.798 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:00:08.798 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:00:08.798 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:00:08.798 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 17:00:08.798 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:00:08.799 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:00:08.799 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:00:08.799 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:00:08.799 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:00:08.799 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 17:00:08.799 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 17:00:08.799 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: clarification -> hypothesis_formation
+2025-08-05 17:00:08.799 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: clarification -> hypothesis_formation (触发: test_transition)
+2025-08-05 17:00:08.799 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: clarification -> hypothesis_formation
+2025-08-05 17:00:08.800 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: hypothesis_formation -> validation_design
+2025-08-05 17:00:08.800 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: hypothesis_formation -> validation_design (触发: test_transition)
+2025-08-05 17:00:08.800 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: hypothesis_formation -> validation_design
+2025-08-05 17:00:08.800 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_design -> validation_execution
+2025-08-05 17:00:08.800 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_design -> validation_execution (触发: test_transition)
+2025-08-05 17:00:08.800 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_design -> validation_execution
+2025-08-05 17:00:08.800 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_execution -> learning_summary
+2025-08-05 17:00:08.800 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_execution -> learning_summary (触发: test_transition)
+2025-08-05 17:00:08.800 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_execution -> learning_summary
+2025-08-05 17:00:08.800 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: learning_summary -> hypothesis_formation
+2025-08-05 17:00:08.801 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: learning_summary -> hypothesis_formation (触发: test_transition)
+2025-08-05 17:00:08.801 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: learning_summary -> hypothesis_formation
+2025-08-05 17:00:08.801 | INFO     | __main__:test_state_machine_transitions:124 - 状态机转换测试完成
+2025-08-05 17:00:08.801 | INFO     | __main__:run_all_tests:198 - 测试 状态机转换 通过
+2025-08-05 17:00:08.801 | INFO     | __main__:run_all_tests:194 - 运行测试: 组件集成
+2025-08-05 17:00:08.802 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:00:08.802 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:00:08.802 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:00:08.802 | INFO     | com.startup.agents.managers.HypothesisManager:import_hypothesis_data:123 - 成功导入 4 个假设
+2025-08-05 17:00:08.802 | INFO     | __main__:test_component_integration:153 - 导入假设成功: ['problem_solution_fit_pain_point_existence', 'problem_solution_fit_pain_intensity', 'problem_solution_fit_solution_effectiveness', 'problem_solution_fit_alternative_analysis']
+2025-08-05 17:00:08.803 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:117 - 为假设 problem_solution_fit_pain_point_existence 设计验证计划
+2025-08-05 17:00:08.803 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:134 - 为假设 problem_solution_fit_pain_point_existence 生成了 2 个验证步骤
+2025-08-05 17:00:08.803 | INFO     | __main__:test_component_integration:163 - 设计验证计划: 2 个步骤
+2025-08-05 17:00:08.805 | ERROR    | __main__:test_component_integration:178 - 组件集成测试失败: 'LearningAccumulator' object has no attribute 'add_learning_record'
+2025-08-05 17:00:08.805 | INFO     | __main__:run_all_tests:198 - 测试 组件集成 失败
+2025-08-05 17:00:08.805 | INFO     | __main__:run_all_tests:204 - ==================================================
+2025-08-05 17:00:08.805 | INFO     | __main__:run_all_tests:205 - 测试结果摘要:
+2025-08-05 17:00:08.805 | INFO     | __main__:run_all_tests:208 - 智能体基础功能: ❌ 失败
+2025-08-05 17:00:08.806 | INFO     | __main__:run_all_tests:208 - 状态机转换: ✅ 通过
+2025-08-05 17:00:08.806 | INFO     | __main__:run_all_tests:208 - 组件集成: ❌ 失败
+2025-08-05 17:00:08.806 | INFO     | __main__:run_all_tests:213 - 总体结果: 1/3 测试通过
+2025-08-05 17:00:08.806 | INFO     | __main__:run_all_tests:214 - ==================================================
+2025-08-05 17:01:18.708 | INFO     | __main__:run_all_tests:184 - 开始运行所有集成测试...
+2025-08-05 17:01:18.708 | INFO     | __main__:run_all_tests:195 - 运行测试: 智能体基础功能
+2025-08-05 17:01:18.708 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:18.708 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 17:01:18.713 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 17:01:18.713 | INFO     | __main__:test_entrepreneurship_agent:26 - 智能体创建成功
+2025-08-05 17:01:18.713 | INFO     | __main__:test_entrepreneurship_agent:30 - 当前状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 17:01:18.714 | INFO     | __main__:test_entrepreneurship_agent:35 - 测试输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习
+2025-08-05 17:01:18.714 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:process_user_input:370 - 开始处理用户输入，当前状态: clarification
+2025-08-05 17:01:18.715 | INFO     | com.startup.agents.state_machine.states.ClarificationState:process:28 - 澄清状态处理用户输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习...
+2025-08-05 17:01:18.715 | INFO     | com.startup.agents.state_machine.states.ClarificationState:_should_clarify:120 - 澄清判断完成: True
+2025-08-05 17:01:18.741 | INFO     | __main__:test_entrepreneurship_agent:41 - 处理结果: {'type': 'state_result', 'state': 'clarification', 'message': 'Error: LLM service not available: API key not configured', 'data': {'need_clarification': True, 'clarification_decision': {'need_clarification': True, 'reason': '基于文本分析判断需要澄清'}, 'clarification_attempts': 1, 'next_state': 'clarification'}, 'success': True}
+2025-08-05 17:01:18.741 | ERROR    | com.startup.agents.EntrepreneurshipGuidanceAgent:_update_dashboard_data:496 - 更新仪表板数据失败: 'ValidationEngine' object has no attribute 'get_validation_progress'
+2025-08-05 17:01:18.741 | INFO     | __main__:test_entrepreneurship_agent:44 - 测试状态转换...
+2025-08-05 17:01:18.741 | INFO     | __main__:test_entrepreneurship_agent:48 - 最终状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 17:01:18.743 | INFO     | __main__:test_entrepreneurship_agent:52 - 仪表板数据: {
+  "hypothesis_scores": {
+    "problem_solution_fit": {
+      "pain_point_existence": 0.0,
+      "pain_intensity": 0.0,
+      "solution_effectiveness": 0.0,
+      "alternative_analysis": 0.0
+    },
+    "product_market_fit": {
+      "market_size": 0.0,
+      "market_growth": 0.0,
+      "user_acquisition": 0.0,
+      "competitive_positioning": 0.0
+    },
+    "business_model_fit": {
+      "payment_willingness": 0.0,
+      "pricing_strategy": 0.0,
+      "revenue_model": 0.0,
+      "profitability": 0.0
+    },
+    "execution_fit": {
+      "technical_feasibility": 0.0,
+      "team_capability": 0.0,
+      "resource_adequacy": 0.0,
+      "timing_validation": 0.0
+    }
+  },
+  "validation_progress": {
+    "overall_completeness": 0.0,
+    "need_layer_completeness": 0.0,
+    "market_layer_completeness": 0.0,
+    "business_layer_completeness": 0.0,
+    "execution_layer_completeness": 0.0,
+    "collected_dimensions": [],
+    "missing_dimensions": []
+  },
+  "risk_alerts": [],
+  "next_validation_steps": []
+}
+2025-08-05 17:01:18.744 | INFO     | __main__:test_entrepreneurship_agent:55 - 测试核心组件...
+2025-08-05 17:01:18.744 | INFO     | __main__:test_entrepreneurship_agent:59 - 假设摘要: {'total_hypotheses': 0, 'validation_progress': 0.0, 'layer_averages': {}, 'weak_hypotheses_count': 0, 'weak_hypotheses': []}
+2025-08-05 17:01:18.744 | ERROR    | __main__:test_entrepreneurship_agent:73 - 集成测试失败: 'ValidationEngine' object has no attribute 'get_validation_progress'
+2025-08-05 17:01:18.747 | ERROR    | __main__:test_entrepreneurship_agent:75 - 错误详情: Traceback (most recent call last):
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\test_integration.py", line 62, in test_entrepreneurship_agent
+    validation_progress = agent.validation_engine.get_validation_progress()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'ValidationEngine' object has no attribute 'get_validation_progress'. Did you mean: 'get_validation_step'?
+
+2025-08-05 17:01:18.747 | INFO     | __main__:run_all_tests:199 - 测试 智能体基础功能 失败
+2025-08-05 17:01:18.748 | INFO     | __main__:run_all_tests:195 - 运行测试: 状态机转换
+2025-08-05 17:01:18.748 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 17:01:18.748 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:18.749 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:18.749 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:18.750 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 17:01:18.750 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:18.751 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:18.751 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:18.751 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:18.753 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:18.753 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 17:01:18.753 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 17:01:18.754 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: clarification -> hypothesis_formation
+2025-08-05 17:01:18.754 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: clarification -> hypothesis_formation (触发: test_transition)
+2025-08-05 17:01:18.755 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: clarification -> hypothesis_formation
+2025-08-05 17:01:18.755 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: hypothesis_formation -> validation_design
+2025-08-05 17:01:18.755 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: hypothesis_formation -> validation_design (触发: test_transition)
+2025-08-05 17:01:18.761 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: hypothesis_formation -> validation_design
+2025-08-05 17:01:18.761 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_design -> validation_execution
+2025-08-05 17:01:18.761 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_design -> validation_execution (触发: test_transition)
+2025-08-05 17:01:18.761 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_design -> validation_execution
+2025-08-05 17:01:18.762 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_execution -> learning_summary
+2025-08-05 17:01:18.762 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_execution -> learning_summary (触发: test_transition)
+2025-08-05 17:01:18.763 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_execution -> learning_summary
+2025-08-05 17:01:18.763 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: learning_summary -> hypothesis_formation
+2025-08-05 17:01:18.763 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: learning_summary -> hypothesis_formation (触发: test_transition)
+2025-08-05 17:01:18.764 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: learning_summary -> hypothesis_formation
+2025-08-05 17:01:18.764 | INFO     | __main__:test_state_machine_transitions:124 - 状态机转换测试完成
+2025-08-05 17:01:18.766 | INFO     | __main__:run_all_tests:199 - 测试 状态机转换 通过
+2025-08-05 17:01:18.766 | INFO     | __main__:run_all_tests:195 - 运行测试: 组件集成
+2025-08-05 17:01:18.766 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:18.766 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:18.766 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:18.766 | INFO     | com.startup.agents.managers.HypothesisManager:import_hypothesis_data:123 - 成功导入 4 个假设
+2025-08-05 17:01:18.766 | INFO     | __main__:test_component_integration:153 - 导入假设成功: ['problem_solution_fit_pain_point_existence', 'problem_solution_fit_pain_intensity', 'problem_solution_fit_solution_effectiveness', 'problem_solution_fit_alternative_analysis']
+2025-08-05 17:01:18.768 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:117 - 为假设 problem_solution_fit_pain_point_existence 设计验证计划
+2025-08-05 17:01:18.768 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:134 - 为假设 problem_solution_fit_pain_point_existence 生成了 2 个验证步骤
+2025-08-05 17:01:18.768 | INFO     | __main__:test_component_integration:163 - 设计验证计划: 2 个步骤
+2025-08-05 17:01:18.769 | ERROR    | com.startup.agents.managers.LearningAccumulator:add_learning:105 - 添加学习记录失败: 'str' object has no attribute 'value'
+2025-08-05 17:01:18.769 | INFO     | __main__:test_component_integration:173 - 添加学习记录成功: 
+2025-08-05 17:01:18.770 | INFO     | __main__:test_component_integration:175 - 组件集成测试完成
+2025-08-05 17:01:18.771 | INFO     | __main__:run_all_tests:199 - 测试 组件集成 通过
+2025-08-05 17:01:18.772 | INFO     | __main__:run_all_tests:205 - ==================================================
+2025-08-05 17:01:18.772 | INFO     | __main__:run_all_tests:206 - 测试结果摘要:
+2025-08-05 17:01:18.772 | INFO     | __main__:run_all_tests:209 - 智能体基础功能: ❌ 失败
+2025-08-05 17:01:18.772 | INFO     | __main__:run_all_tests:209 - 状态机转换: ✅ 通过
+2025-08-05 17:01:18.772 | INFO     | __main__:run_all_tests:209 - 组件集成: ✅ 通过
+2025-08-05 17:01:18.772 | INFO     | __main__:run_all_tests:214 - 总体结果: 2/3 测试通过
+2025-08-05 17:01:18.773 | INFO     | __main__:run_all_tests:215 - ==================================================
+2025-08-05 17:01:51.168 | INFO     | __main__:run_all_tests:184 - 开始运行所有集成测试...
+2025-08-05 17:01:51.170 | INFO     | __main__:run_all_tests:195 - 运行测试: 智能体基础功能
+2025-08-05 17:01:51.170 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 17:01:51.170 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 17:01:51.170 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:51.171 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:51.171 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:51.171 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 17:01:51.172 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:51.172 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:51.172 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:51.173 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:51.173 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:51.173 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 17:01:51.174 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 17:01:51.175 | INFO     | __main__:test_entrepreneurship_agent:26 - 智能体创建成功
+2025-08-05 17:01:51.175 | INFO     | __main__:test_entrepreneurship_agent:30 - 当前状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 17:01:51.176 | INFO     | __main__:test_entrepreneurship_agent:35 - 测试输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习
+2025-08-05 17:01:51.176 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:process_user_input:370 - 开始处理用户输入，当前状态: clarification
+2025-08-05 17:01:51.176 | INFO     | com.startup.agents.state_machine.states.ClarificationState:process:28 - 澄清状态处理用户输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习...
+2025-08-05 17:01:51.176 | INFO     | com.startup.agents.state_machine.states.ClarificationState:_should_clarify:120 - 澄清判断完成: True
+2025-08-05 17:01:51.176 | INFO     | __main__:test_entrepreneurship_agent:41 - 处理结果: {'type': 'state_result', 'state': 'clarification', 'message': 'Error: LLM service not available: API key not configured', 'data': {'need_clarification': True, 'clarification_decision': {'need_clarification': True, 'reason': '基于文本分析判断需要澄清'}, 'clarification_attempts': 1, 'next_state': 'clarification'}, 'success': True}
+2025-08-05 17:01:51.176 | ERROR    | com.startup.agents.EntrepreneurshipGuidanceAgent:_update_dashboard_data:496 - 更新仪表板数据失败: 'LearningAccumulator' object has no attribute 'get_learning_summary'
+2025-08-05 17:01:51.176 | INFO     | __main__:test_entrepreneurship_agent:44 - 测试状态转换...
+2025-08-05 17:01:51.176 | INFO     | __main__:test_entrepreneurship_agent:48 - 最终状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 17:01:51.179 | INFO     | __main__:test_entrepreneurship_agent:52 - 仪表板数据: {
+  "hypothesis_scores": {
+    "problem_solution_fit": {
+      "pain_point_existence": 0.0,
+      "pain_intensity": 0.0,
+      "solution_effectiveness": 0.0,
+      "alternative_analysis": 0.0
+    },
+    "product_market_fit": {
+      "market_size": 0.0,
+      "market_growth": 0.0,
+      "user_acquisition": 0.0,
+      "competitive_positioning": 0.0
+    },
+    "business_model_fit": {
+      "payment_willingness": 0.0,
+      "pricing_strategy": 0.0,
+      "revenue_model": 0.0,
+      "profitability": 0.0
+    },
+    "execution_fit": {
+      "technical_feasibility": 0.0,
+      "team_capability": 0.0,
+      "resource_adequacy": 0.0,
+      "timing_validation": 0.0
+    }
+  },
+  "validation_progress": {
+    "overall_completeness": 0.0,
+    "need_layer_completeness": 0.0,
+    "market_layer_completeness": 0.0,
+    "business_layer_completeness": 0.0,
+    "execution_layer_completeness": 0.0,
+    "collected_dimensions": [],
+    "missing_dimensions": []
+  },
+  "risk_alerts": [],
+  "next_validation_steps": []
+}
+2025-08-05 17:01:51.179 | INFO     | __main__:test_entrepreneurship_agent:55 - 测试核心组件...
+2025-08-05 17:01:51.179 | INFO     | __main__:test_entrepreneurship_agent:59 - 假设摘要: {'total_hypotheses': 0, 'validation_progress': 0.0, 'layer_averages': {}, 'weak_hypotheses_count': 0, 'weak_hypotheses': []}
+2025-08-05 17:01:51.194 | INFO     | __main__:test_entrepreneurship_agent:63 - 验证摘要: {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}
+2025-08-05 17:01:51.199 | ERROR    | __main__:test_entrepreneurship_agent:73 - 集成测试失败: 'LearningAccumulator' object has no attribute 'get_learning_summary'
+2025-08-05 17:01:51.201 | ERROR    | __main__:test_entrepreneurship_agent:75 - 错误详情: Traceback (most recent call last):
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\test_integration.py", line 66, in test_entrepreneurship_agent
+    learning_summary = agent.learning_accumulator.get_learning_summary()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LearningAccumulator' object has no attribute 'get_learning_summary'. Did you mean: 'generate_learning_summary'?
+
+2025-08-05 17:01:51.201 | INFO     | __main__:run_all_tests:199 - 测试 智能体基础功能 失败
+2025-08-05 17:01:51.202 | INFO     | __main__:run_all_tests:195 - 运行测试: 状态机转换
+2025-08-05 17:01:51.203 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 17:01:51.203 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:51.203 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:51.204 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:51.204 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 17:01:51.204 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:51.204 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:51.204 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:51.204 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:51.205 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:51.205 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 17:01:51.205 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 17:01:51.205 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: clarification -> hypothesis_formation
+2025-08-05 17:01:51.205 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: clarification -> hypothesis_formation (触发: test_transition)
+2025-08-05 17:01:51.205 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: clarification -> hypothesis_formation
+2025-08-05 17:01:51.207 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: hypothesis_formation -> validation_design
+2025-08-05 17:01:51.207 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: hypothesis_formation -> validation_design (触发: test_transition)
+2025-08-05 17:01:51.207 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: hypothesis_formation -> validation_design
+2025-08-05 17:01:51.208 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_design -> validation_execution
+2025-08-05 17:01:51.208 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_design -> validation_execution (触发: test_transition)
+2025-08-05 17:01:51.209 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_design -> validation_execution
+2025-08-05 17:01:51.209 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_execution -> learning_summary
+2025-08-05 17:01:51.209 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_execution -> learning_summary (触发: test_transition)
+2025-08-05 17:01:51.209 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_execution -> learning_summary
+2025-08-05 17:01:51.209 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: learning_summary -> hypothesis_formation
+2025-08-05 17:01:51.209 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: learning_summary -> hypothesis_formation (触发: test_transition)
+2025-08-05 17:01:51.209 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: learning_summary -> hypothesis_formation
+2025-08-05 17:01:51.209 | INFO     | __main__:test_state_machine_transitions:124 - 状态机转换测试完成
+2025-08-05 17:01:51.209 | INFO     | __main__:run_all_tests:199 - 测试 状态机转换 通过
+2025-08-05 17:01:51.209 | INFO     | __main__:run_all_tests:195 - 运行测试: 组件集成
+2025-08-05 17:01:51.209 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:01:51.209 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:01:51.209 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:01:51.209 | INFO     | com.startup.agents.managers.HypothesisManager:import_hypothesis_data:123 - 成功导入 4 个假设
+2025-08-05 17:01:51.209 | INFO     | __main__:test_component_integration:153 - 导入假设成功: ['problem_solution_fit_pain_point_existence', 'problem_solution_fit_pain_intensity', 'problem_solution_fit_solution_effectiveness', 'problem_solution_fit_alternative_analysis']
+2025-08-05 17:01:51.209 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:117 - 为假设 problem_solution_fit_pain_point_existence 设计验证计划
+2025-08-05 17:01:51.209 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:134 - 为假设 problem_solution_fit_pain_point_existence 生成了 2 个验证步骤
+2025-08-05 17:01:51.209 | INFO     | __main__:test_component_integration:163 - 设计验证计划: 2 个步骤
+2025-08-05 17:01:51.209 | ERROR    | com.startup.agents.managers.LearningAccumulator:add_learning:105 - 添加学习记录失败: 'str' object has no attribute 'value'
+2025-08-05 17:01:51.213 | INFO     | __main__:test_component_integration:173 - 添加学习记录成功: 
+2025-08-05 17:01:51.213 | INFO     | __main__:test_component_integration:175 - 组件集成测试完成
+2025-08-05 17:01:51.213 | INFO     | __main__:run_all_tests:199 - 测试 组件集成 通过
+2025-08-05 17:01:51.213 | INFO     | __main__:run_all_tests:205 - ==================================================
+2025-08-05 17:01:51.213 | INFO     | __main__:run_all_tests:206 - 测试结果摘要:
+2025-08-05 17:01:51.214 | INFO     | __main__:run_all_tests:209 - 智能体基础功能: ❌ 失败
+2025-08-05 17:01:51.214 | INFO     | __main__:run_all_tests:209 - 状态机转换: ✅ 通过
+2025-08-05 17:01:51.214 | INFO     | __main__:run_all_tests:209 - 组件集成: ✅ 通过
+2025-08-05 17:01:51.214 | INFO     | __main__:run_all_tests:214 - 总体结果: 2/3 测试通过
+2025-08-05 17:01:51.214 | INFO     | __main__:run_all_tests:215 - ==================================================
+2025-08-05 17:02:26.235 | INFO     | __main__:run_all_tests:184 - 开始运行所有集成测试...
+2025-08-05 17:02:26.235 | INFO     | __main__:run_all_tests:195 - 运行测试: 智能体基础功能
+2025-08-05 17:02:26.235 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 17:02:26.235 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 17:02:26.235 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:02:26.235 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:02:26.235 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:02:26.235 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 17:02:26.235 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:02:26.239 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:02:26.239 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:02:26.239 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:02:26.239 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:02:26.239 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 17:02:26.240 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 17:02:26.240 | INFO     | __main__:test_entrepreneurship_agent:26 - 智能体创建成功
+2025-08-05 17:02:26.240 | INFO     | __main__:test_entrepreneurship_agent:30 - 当前状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 17:02:26.240 | INFO     | __main__:test_entrepreneurship_agent:35 - 测试输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习
+2025-08-05 17:02:26.240 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:process_user_input:370 - 开始处理用户输入，当前状态: clarification
+2025-08-05 17:02:26.240 | INFO     | com.startup.agents.state_machine.states.ClarificationState:process:28 - 澄清状态处理用户输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习...
+2025-08-05 17:02:26.240 | INFO     | com.startup.agents.state_machine.states.ClarificationState:_should_clarify:120 - 澄清判断完成: True
+2025-08-05 17:02:26.240 | INFO     | __main__:test_entrepreneurship_agent:41 - 处理结果: {'type': 'state_result', 'state': 'clarification', 'message': 'Error: LLM service not available: API key not configured', 'data': {'need_clarification': True, 'clarification_decision': {'need_clarification': True, 'reason': '基于文本分析判断需要澄清'}, 'clarification_attempts': 1, 'next_state': 'clarification'}, 'success': True}
+2025-08-05 17:02:26.240 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:_update_dashboard_data:493 - 仪表板数据更新完成
+2025-08-05 17:02:26.242 | INFO     | __main__:test_entrepreneurship_agent:44 - 测试状态转换...
+2025-08-05 17:02:26.242 | INFO     | __main__:test_entrepreneurship_agent:48 - 最终状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 17:02:26.243 | INFO     | __main__:test_entrepreneurship_agent:52 - 仪表板数据: {
+  "hypothesis_scores": {
+    "problem_solution_fit": {
+      "pain_point_existence": 0.0,
+      "pain_intensity": 0.0,
+      "solution_effectiveness": 0.0,
+      "alternative_analysis": 0.0
+    },
+    "product_market_fit": {
+      "market_size": 0.0,
+      "market_growth": 0.0,
+      "user_acquisition": 0.0,
+      "competitive_positioning": 0.0
+    },
+    "business_model_fit": {
+      "payment_willingness": 0.0,
+      "pricing_strategy": 0.0,
+      "revenue_model": 0.0,
+      "profitability": 0.0
+    },
+    "execution_fit": {
+      "technical_feasibility": 0.0,
+      "team_capability": 0.0,
+      "resource_adequacy": 0.0,
+      "timing_validation": 0.0
+    }
+  },
+  "validation_progress": {
+    "overall_completeness": 0.0,
+    "need_layer_completeness": 0.0,
+    "market_layer_completeness": 0.0,
+    "business_layer_completeness": 0.0,
+    "execution_layer_completeness": 0.0,
+    "collected_dimensions": [],
+    "missing_dimensions": []
+  },
+  "risk_alerts": [],
+  "next_validation_steps": []
+}
+2025-08-05 17:02:26.243 | INFO     | __main__:test_entrepreneurship_agent:55 - 测试核心组件...
+2025-08-05 17:02:26.243 | INFO     | __main__:test_entrepreneurship_agent:59 - 假设摘要: {'total_hypotheses': 0, 'validation_progress': 0.0, 'layer_averages': {}, 'weak_hypotheses_count': 0, 'weak_hypotheses': []}
+2025-08-05 17:02:26.243 | INFO     | __main__:test_entrepreneurship_agent:63 - 验证摘要: {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}
+2025-08-05 17:02:26.243 | INFO     | __main__:test_entrepreneurship_agent:67 - 学习摘要: {'total_learnings': 0, 'by_type': {}, 'by_impact': {}, 'key_insights': [], 'learning_patterns': {}}
+2025-08-05 17:02:26.243 | INFO     | __main__:test_entrepreneurship_agent:69 - 集成测试完成！
+2025-08-05 17:02:26.243 | INFO     | __main__:run_all_tests:199 - 测试 智能体基础功能 通过
+2025-08-05 17:02:26.243 | INFO     | __main__:run_all_tests:195 - 运行测试: 状态机转换
+2025-08-05 17:02:26.243 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 17:02:26.243 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:02:26.243 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:02:26.243 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:02:26.243 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 17:02:26.243 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:02:26.243 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:02:26.243 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:02:26.245 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:02:26.245 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:02:26.245 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:356 - 创业引导智能体初始化完成，使用模型: ZhipuAI/GLM-4.5
+2025-08-05 17:02:26.245 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:357 - 状态机初始化完成，当前状态: clarification
+2025-08-05 17:02:26.245 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: clarification -> hypothesis_formation
+2025-08-05 17:02:26.245 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: clarification -> hypothesis_formation (触发: test_transition)
+2025-08-05 17:02:26.245 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: clarification -> hypothesis_formation
+2025-08-05 17:02:26.247 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: hypothesis_formation -> validation_design
+2025-08-05 17:02:26.247 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: hypothesis_formation -> validation_design (触发: test_transition)
+2025-08-05 17:02:26.247 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: hypothesis_formation -> validation_design
+2025-08-05 17:02:26.247 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_design -> validation_execution
+2025-08-05 17:02:26.247 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_design -> validation_execution (触发: test_transition)
+2025-08-05 17:02:26.247 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_design -> validation_execution
+2025-08-05 17:02:26.247 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_execution -> learning_summary
+2025-08-05 17:02:26.247 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_execution -> learning_summary (触发: test_transition)
+2025-08-05 17:02:26.249 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_execution -> learning_summary
+2025-08-05 17:02:26.249 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: learning_summary -> hypothesis_formation
+2025-08-05 17:02:26.249 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: learning_summary -> hypothesis_formation (触发: test_transition)
+2025-08-05 17:02:26.249 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: learning_summary -> hypothesis_formation
+2025-08-05 17:02:26.249 | INFO     | __main__:test_state_machine_transitions:124 - 状态机转换测试完成
+2025-08-05 17:02:26.249 | INFO     | __main__:run_all_tests:199 - 测试 状态机转换 通过
+2025-08-05 17:02:26.249 | INFO     | __main__:run_all_tests:195 - 运行测试: 组件集成
+2025-08-05 17:02:26.249 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 17:02:26.249 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 17:02:26.249 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 17:02:26.250 | INFO     | com.startup.agents.managers.HypothesisManager:import_hypothesis_data:123 - 成功导入 4 个假设
+2025-08-05 17:02:26.250 | INFO     | __main__:test_component_integration:153 - 导入假设成功: ['problem_solution_fit_pain_point_existence', 'problem_solution_fit_pain_intensity', 'problem_solution_fit_solution_effectiveness', 'problem_solution_fit_alternative_analysis']
+2025-08-05 17:02:26.250 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:117 - 为假设 problem_solution_fit_pain_point_existence 设计验证计划
+2025-08-05 17:02:26.250 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:134 - 为假设 problem_solution_fit_pain_point_existence 生成了 2 个验证步骤
+2025-08-05 17:02:26.250 | INFO     | __main__:test_component_integration:163 - 设计验证计划: 2 个步骤
+2025-08-05 17:02:26.250 | ERROR    | com.startup.agents.managers.LearningAccumulator:add_learning:105 - 添加学习记录失败: 'str' object has no attribute 'value'
+2025-08-05 17:02:26.250 | INFO     | __main__:test_component_integration:173 - 添加学习记录成功: 
+2025-08-05 17:02:26.250 | INFO     | __main__:test_component_integration:175 - 组件集成测试完成
+2025-08-05 17:02:26.251 | INFO     | __main__:run_all_tests:199 - 测试 组件集成 通过
+2025-08-05 17:02:26.251 | INFO     | __main__:run_all_tests:205 - ==================================================
+2025-08-05 17:02:26.251 | INFO     | __main__:run_all_tests:206 - 测试结果摘要:
+2025-08-05 17:02:26.251 | INFO     | __main__:run_all_tests:209 - 智能体基础功能: ✅ 通过
+2025-08-05 17:02:26.251 | INFO     | __main__:run_all_tests:209 - 状态机转换: ✅ 通过
+2025-08-05 17:02:26.251 | INFO     | __main__:run_all_tests:209 - 组件集成: ✅ 通过
+2025-08-05 17:02:26.251 | INFO     | __main__:run_all_tests:214 - 总体结果: 3/3 测试通过
+2025-08-05 17:02:26.251 | INFO     | __main__:run_all_tests:215 - ==================================================
+2025-08-05 21:33:34.315 | INFO     | __main__:run_all_tests:184 - 开始运行所有集成测试...
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:195 - 运行测试: 智能体基础功能
+2025-08-05 21:33:34.319 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 21:33:34.319 | ERROR    | __main__:test_entrepreneurship_agent:73 - 集成测试失败: Can't instantiate abstract class EntrepreneurshipGuidanceAgent without an implementation for abstract methods 'execute', 'extract_parameters_from_state', 'update_state_with_result'
+2025-08-05 21:33:34.319 | ERROR    | __main__:test_entrepreneurship_agent:75 - 错误详情: Traceback (most recent call last):
+  File "D:\创业星球\backend\joyagent-core\src\main\python\com\startup\agents\test_integration.py", line 25, in test_entrepreneurship_agent
+    agent = EntrepreneurshipGuidanceAgent()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Can't instantiate abstract class EntrepreneurshipGuidanceAgent without an implementation for abstract methods 'execute', 'extract_parameters_from_state', 'update_state_with_result'
+
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:199 - 测试 智能体基础功能 失败
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:195 - 运行测试: 状态机转换
+2025-08-05 21:33:34.319 | ERROR    | __main__:test_state_machine_transitions:128 - 状态机转换测试失败: Can't instantiate abstract class EntrepreneurshipGuidanceAgent without an implementation for abstract methods 'execute', 'extract_parameters_from_state', 'update_state_with_result'
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:199 - 测试 状态机转换 失败
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:195 - 运行测试: 组件集成
+2025-08-05 21:33:34.319 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:33:34.319 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:33:34.319 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:33:34.319 | INFO     | com.startup.agents.managers.HypothesisManager:import_hypothesis_data:123 - 成功导入 4 个假设
+2025-08-05 21:33:34.319 | INFO     | __main__:test_component_integration:153 - 导入假设成功: ['problem_solution_fit_pain_point_existence', 'problem_solution_fit_pain_intensity', 'problem_solution_fit_solution_effectiveness', 'problem_solution_fit_alternative_analysis']
+2025-08-05 21:33:34.319 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:117 - 为假设 problem_solution_fit_pain_point_existence 设计验证计划
+2025-08-05 21:33:34.319 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:134 - 为假设 problem_solution_fit_pain_point_existence 生成了 2 个验证步骤
+2025-08-05 21:33:34.319 | INFO     | __main__:test_component_integration:163 - 设计验证计划: 2 个步骤
+2025-08-05 21:33:34.319 | ERROR    | com.startup.agents.managers.LearningAccumulator:add_learning:105 - 添加学习记录失败: 'str' object has no attribute 'value'
+2025-08-05 21:33:34.319 | INFO     | __main__:test_component_integration:173 - 添加学习记录成功: 
+2025-08-05 21:33:34.319 | INFO     | __main__:test_component_integration:175 - 组件集成测试完成
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:199 - 测试 组件集成 通过
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:205 - ==================================================
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:206 - 测试结果摘要:
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:209 - 智能体基础功能: ❌ 失败
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:209 - 状态机转换: ❌ 失败
+2025-08-05 21:33:34.319 | INFO     | __main__:run_all_tests:209 - 组件集成: ✅ 通过
+2025-08-05 21:33:34.326 | INFO     | __main__:run_all_tests:214 - 总体结果: 1/3 测试通过
+2025-08-05 21:33:34.326 | INFO     | __main__:run_all_tests:215 - ==================================================
+2025-08-05 21:34:31.497 | INFO     | __main__:run_all_tests:184 - 开始运行所有集成测试...
+2025-08-05 21:34:31.497 | INFO     | __main__:run_all_tests:195 - 运行测试: 智能体基础功能
+2025-08-05 21:34:31.499 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 21:34:31.499 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:34:31.499 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:34:31.499 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:34:31.499 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 21:34:31.499 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 21:34:31.499 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:34:31.500 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:34:31.500 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:34:31.500 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:34:31.500 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:34:31.500 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:68 - 创业引导智能体初始化完成，当前状态: clarification
+2025-08-05 21:34:31.500 | INFO     | __main__:test_entrepreneurship_agent:26 - 智能体创建成功
+2025-08-05 21:34:31.500 | INFO     | __main__:test_entrepreneurship_agent:30 - 当前状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 21:34:31.500 | INFO     | __main__:test_entrepreneurship_agent:35 - 测试输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习
+2025-08-05 21:34:31.500 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:process_user_input:121 - 处理用户输入，当前状态: clarification
+2025-08-05 21:34:31.502 | INFO     | com.startup.agents.state_machine.states.ClarificationState:process:28 - 澄清状态处理用户输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习...
+2025-08-05 21:34:31.502 | INFO     | com.startup.agents.state_machine.states.ClarificationState:_should_clarify:120 - 澄清判断完成: True
+2025-08-05 21:34:31.502 | INFO     | __main__:test_entrepreneurship_agent:41 - 处理结果: {'type': 'state_result', 'state': 'clarification', 'message': 'Error: LLM service not available: API key not configured', 'data': {'need_clarification': True, 'clarification_decision': {'need_clarification': True, 'reason': '基于文本分析判断需要澄清'}, 'clarification_attempts': 1, 'next_state': 'clarification'}, 'success': True}
+2025-08-05 21:34:31.502 | INFO     | __main__:test_entrepreneurship_agent:44 - 测试状态转换...
+2025-08-05 21:34:31.502 | INFO     | __main__:test_entrepreneurship_agent:48 - 最终状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 21:34:31.503 | INFO     | __main__:test_entrepreneurship_agent:52 - 仪表板数据: {
+  "hypothesis_summary": {
+    "total_hypotheses": 0,
+    "validation_progress": 0.0,
+    "layer_averages": {},
+    "weak_hypotheses_count": 0,
+    "weak_hypotheses": []
+  },
+  "validation_summary": {
+    "total_steps": 0,
+    "by_status": {},
+    "by_method": {},
+    "completion_rate": 0.0
+  },
+  "learning_summary": {
+    "total_learnings": 0,
+    "by_type": {},
+    "by_impact": {},
+    "key_insights": [],
+    "learning_patterns": {}
+  },
+  "current_state": {
+    "state_name": "clarification",
+    "state_description": "澄清阶段 - 收集和澄清项目信息",
+    "state_summary": {},
+    "completion_percentage": 0.0,
+    "hypothesis_count": 0,
+    "validation_progress": {
+      "total_steps": 0,
+      "by_status": {},
+      "by_method": {},
+      "completion_rate": 0.0
+    },
+    "learning_count": 0
+  },
+  "startup_type": "unknown"
+}
+2025-08-05 21:34:31.503 | INFO     | __main__:test_entrepreneurship_agent:55 - 测试核心组件...
+2025-08-05 21:34:31.504 | INFO     | __main__:test_entrepreneurship_agent:59 - 假设摘要: {'total_hypotheses': 0, 'validation_progress': 0.0, 'layer_averages': {}, 'weak_hypotheses_count': 0, 'weak_hypotheses': []}
+2025-08-05 21:34:31.504 | INFO     | __main__:test_entrepreneurship_agent:63 - 验证摘要: {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}
+2025-08-05 21:34:31.504 | INFO     | __main__:test_entrepreneurship_agent:67 - 学习摘要: {'total_learnings': 0, 'by_type': {}, 'by_impact': {}, 'key_insights': [], 'learning_patterns': {}}
+2025-08-05 21:34:31.504 | INFO     | __main__:test_entrepreneurship_agent:69 - 集成测试完成！
+2025-08-05 21:34:31.504 | INFO     | __main__:run_all_tests:199 - 测试 智能体基础功能 通过
+2025-08-05 21:34:31.504 | INFO     | __main__:run_all_tests:195 - 运行测试: 状态机转换
+2025-08-05 21:34:31.505 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:34:31.505 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:34:31.505 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:34:31.505 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 21:34:31.505 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 21:34:31.512 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:34:31.512 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:34:31.512 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:34:31.512 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:34:31.512 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:34:31.513 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:68 - 创业引导智能体初始化完成，当前状态: clarification
+2025-08-05 21:34:31.513 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: clarification -> hypothesis_formation
+2025-08-05 21:34:31.513 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: clarification -> hypothesis_formation (触发: test_transition)
+2025-08-05 21:34:31.513 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: clarification -> hypothesis_formation
+2025-08-05 21:34:31.513 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: hypothesis_formation -> validation_design
+2025-08-05 21:34:31.513 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: hypothesis_formation -> validation_design (触发: test_transition)
+2025-08-05 21:34:31.514 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: hypothesis_formation -> validation_design
+2025-08-05 21:34:31.514 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_design -> validation_execution
+2025-08-05 21:34:31.514 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_design -> validation_execution (触发: test_transition)
+2025-08-05 21:34:31.514 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_design -> validation_execution
+2025-08-05 21:34:31.514 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_execution -> learning_summary
+2025-08-05 21:34:31.514 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_execution -> learning_summary (触发: test_transition)
+2025-08-05 21:34:31.514 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_execution -> learning_summary
+2025-08-05 21:34:31.515 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: learning_summary -> hypothesis_formation
+2025-08-05 21:34:31.515 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: learning_summary -> hypothesis_formation (触发: test_transition)
+2025-08-05 21:34:31.515 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: learning_summary -> hypothesis_formation
+2025-08-05 21:34:31.515 | INFO     | __main__:test_state_machine_transitions:124 - 状态机转换测试完成
+2025-08-05 21:34:31.515 | INFO     | __main__:run_all_tests:199 - 测试 状态机转换 通过
+2025-08-05 21:34:31.515 | INFO     | __main__:run_all_tests:195 - 运行测试: 组件集成
+2025-08-05 21:34:31.516 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:34:31.516 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:34:31.516 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:34:31.516 | INFO     | com.startup.agents.managers.HypothesisManager:import_hypothesis_data:123 - 成功导入 4 个假设
+2025-08-05 21:34:31.516 | INFO     | __main__:test_component_integration:153 - 导入假设成功: ['problem_solution_fit_pain_point_existence', 'problem_solution_fit_pain_intensity', 'problem_solution_fit_solution_effectiveness', 'problem_solution_fit_alternative_analysis']
+2025-08-05 21:34:31.517 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:117 - 为假设 problem_solution_fit_pain_point_existence 设计验证计划
+2025-08-05 21:34:31.517 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:134 - 为假设 problem_solution_fit_pain_point_existence 生成了 2 个验证步骤
+2025-08-05 21:34:31.518 | INFO     | __main__:test_component_integration:163 - 设计验证计划: 2 个步骤
+2025-08-05 21:34:31.518 | ERROR    | com.startup.agents.managers.LearningAccumulator:add_learning:105 - 添加学习记录失败: 'str' object has no attribute 'value'
+2025-08-05 21:34:31.518 | INFO     | __main__:test_component_integration:173 - 添加学习记录成功: 
+2025-08-05 21:34:31.518 | INFO     | __main__:test_component_integration:175 - 组件集成测试完成
+2025-08-05 21:34:31.518 | INFO     | __main__:run_all_tests:199 - 测试 组件集成 通过
+2025-08-05 21:34:31.518 | INFO     | __main__:run_all_tests:205 - ==================================================
+2025-08-05 21:34:31.518 | INFO     | __main__:run_all_tests:206 - 测试结果摘要:
+2025-08-05 21:34:31.518 | INFO     | __main__:run_all_tests:209 - 智能体基础功能: ✅ 通过
+2025-08-05 21:34:31.518 | INFO     | __main__:run_all_tests:209 - 状态机转换: ✅ 通过
+2025-08-05 21:34:31.519 | INFO     | __main__:run_all_tests:209 - 组件集成: ✅ 通过
+2025-08-05 21:34:31.519 | INFO     | __main__:run_all_tests:214 - 总体结果: 3/3 测试通过
+2025-08-05 21:34:31.519 | INFO     | __main__:run_all_tests:215 - ==================================================
+2025-08-05 21:39:22.762 | INFO     | __main__:run_all_tests:184 - 开始运行所有集成测试...
+2025-08-05 21:39:22.762 | INFO     | __main__:run_all_tests:195 - 运行测试: 智能体基础功能
+2025-08-05 21:39:22.764 | INFO     | __main__:test_entrepreneurship_agent:22 - 开始集成测试...
+2025-08-05 21:39:22.764 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:39:22.764 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:39:22.764 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:39:22.764 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 21:39:22.764 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 21:39:22.764 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:39:22.769 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:39:22.771 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:39:22.772 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:39:22.772 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:39:22.772 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:68 - 创业引导智能体初始化完成，当前状态: clarification
+2025-08-05 21:39:22.772 | INFO     | __main__:test_entrepreneurship_agent:26 - 智能体创建成功
+2025-08-05 21:39:22.772 | INFO     | __main__:test_entrepreneurship_agent:30 - 当前状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 21:39:22.772 | INFO     | __main__:test_entrepreneurship_agent:35 - 测试输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习
+2025-08-05 21:39:22.772 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:process_user_input:121 - 处理用户输入，当前状态: clarification
+2025-08-05 21:39:22.773 | INFO     | com.startup.agents.state_machine.states.ClarificationState:process:28 - 澄清状态处理用户输入: 我想开发一个AI驱动的学习平台，帮助学生个性化学习...
+2025-08-05 21:39:22.773 | INFO     | com.startup.agents.state_machine.states.ClarificationState:_should_clarify:120 - 澄清判断完成: True
+2025-08-05 21:39:22.773 | INFO     | __main__:test_entrepreneurship_agent:41 - 处理结果: {'type': 'state_result', 'state': 'clarification', 'message': 'Error: LLM service not available: API key not configured', 'data': {'need_clarification': True, 'clarification_decision': {'need_clarification': True, 'reason': '基于文本分析判断需要澄清'}, 'clarification_attempts': 1, 'next_state': 'clarification'}, 'success': True}
+2025-08-05 21:39:22.773 | INFO     | __main__:test_entrepreneurship_agent:44 - 测试状态转换...
+2025-08-05 21:39:22.773 | INFO     | __main__:test_entrepreneurship_agent:48 - 最终状态信息: {'state_name': 'clarification', 'state_description': '澄清阶段 - 收集和澄清项目信息', 'state_summary': {}, 'completion_percentage': 0.0, 'hypothesis_count': 0, 'validation_progress': {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}, 'learning_count': 0}
+2025-08-05 21:39:22.774 | INFO     | __main__:test_entrepreneurship_agent:52 - 仪表板数据: {
+  "hypothesis_summary": {
+    "total_hypotheses": 0,
+    "validation_progress": 0.0,
+    "layer_averages": {},
+    "weak_hypotheses_count": 0,
+    "weak_hypotheses": []
+  },
+  "validation_summary": {
+    "total_steps": 0,
+    "by_status": {},
+    "by_method": {},
+    "completion_rate": 0.0
+  },
+  "learning_summary": {
+    "total_learnings": 0,
+    "by_type": {},
+    "by_impact": {},
+    "key_insights": [],
+    "learning_patterns": {}
+  },
+  "current_state": {
+    "state_name": "clarification",
+    "state_description": "澄清阶段 - 收集和澄清项目信息",
+    "state_summary": {},
+    "completion_percentage": 0.0,
+    "hypothesis_count": 0,
+    "validation_progress": {
+      "total_steps": 0,
+      "by_status": {},
+      "by_method": {},
+      "completion_rate": 0.0
+    },
+    "learning_count": 0
+  },
+  "startup_type": "unknown"
+}
+2025-08-05 21:39:22.774 | INFO     | __main__:test_entrepreneurship_agent:55 - 测试核心组件...
+2025-08-05 21:39:22.775 | INFO     | __main__:test_entrepreneurship_agent:59 - 假设摘要: {'total_hypotheses': 0, 'validation_progress': 0.0, 'layer_averages': {}, 'weak_hypotheses_count': 0, 'weak_hypotheses': []}
+2025-08-05 21:39:22.775 | INFO     | __main__:test_entrepreneurship_agent:63 - 验证摘要: {'total_steps': 0, 'by_status': {}, 'by_method': {}, 'completion_rate': 0.0}
+2025-08-05 21:39:22.775 | INFO     | __main__:test_entrepreneurship_agent:67 - 学习摘要: {'total_learnings': 0, 'by_type': {}, 'by_impact': {}, 'key_insights': [], 'learning_patterns': {}}
+2025-08-05 21:39:22.775 | INFO     | __main__:test_entrepreneurship_agent:69 - 集成测试完成！
+2025-08-05 21:39:22.775 | INFO     | __main__:run_all_tests:199 - 测试 智能体基础功能 通过
+2025-08-05 21:39:22.775 | INFO     | __main__:run_all_tests:195 - 运行测试: 状态机转换
+2025-08-05 21:39:22.777 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:39:22.777 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:39:22.777 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:39:22.777 | INFO     | com.startup.agents.prompts.StartupPromptManager:__init__:80 - StartupPromptManager初始化完成
+2025-08-05 21:39:22.777 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:__init__:71 - 创业验证状态机初始化完成，初始状态: clarification
+2025-08-05 21:39:22.777 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:39:22.777 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:39:22.778 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:39:22.778 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:39:22.778 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:39:22.778 | INFO     | com.startup.agents.EntrepreneurshipGuidanceAgent:__init__:68 - 创业引导智能体初始化完成，当前状态: clarification
+2025-08-05 21:39:22.778 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: clarification -> hypothesis_formation
+2025-08-05 21:39:22.778 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: clarification -> hypothesis_formation (触发: test_transition)
+2025-08-05 21:39:22.778 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: clarification -> hypothesis_formation
+2025-08-05 21:39:22.778 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: hypothesis_formation -> validation_design
+2025-08-05 21:39:22.778 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: hypothesis_formation -> validation_design (触发: test_transition)
+2025-08-05 21:39:22.778 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: hypothesis_formation -> validation_design
+2025-08-05 21:39:22.780 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_design -> validation_execution
+2025-08-05 21:39:22.780 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_design -> validation_execution (触发: test_transition)
+2025-08-05 21:39:22.781 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_design -> validation_execution
+2025-08-05 21:39:22.781 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: validation_execution -> learning_summary
+2025-08-05 21:39:22.781 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: validation_execution -> learning_summary (触发: test_transition)
+2025-08-05 21:39:22.782 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: validation_execution -> learning_summary
+2025-08-05 21:39:22.782 | INFO     | __main__:test_state_machine_transitions:96 - 测试状态转换: learning_summary -> hypothesis_formation
+2025-08-05 21:39:22.782 | INFO     | com.startup.agents.state_machine.StartupValidationStateMachine:transition_to:101 - 状态转换成功: learning_summary -> hypothesis_formation (触发: test_transition)
+2025-08-05 21:39:22.782 | INFO     | __main__:test_state_machine_transitions:118 - 状态转换成功: learning_summary -> hypothesis_formation
+2025-08-05 21:39:22.782 | INFO     | __main__:test_state_machine_transitions:124 - 状态机转换测试完成
+2025-08-05 21:39:22.782 | INFO     | __main__:run_all_tests:199 - 测试 状态机转换 通过
+2025-08-05 21:39:22.782 | INFO     | __main__:run_all_tests:195 - 运行测试: 组件集成
+2025-08-05 21:39:22.783 | INFO     | com.startup.agents.managers.HypothesisManager:__init__:83 - 假设管理器初始化完成
+2025-08-05 21:39:22.783 | INFO     | com.startup.agents.managers.ValidationEngine:__init__:65 - 验证引擎初始化完成
+2025-08-05 21:39:22.783 | INFO     | com.startup.agents.managers.LearningAccumulator:__init__:63 - 学习积累器初始化完成
+2025-08-05 21:39:22.783 | INFO     | com.startup.agents.managers.HypothesisManager:import_hypothesis_data:123 - 成功导入 4 个假设
+2025-08-05 21:39:22.783 | INFO     | __main__:test_component_integration:153 - 导入假设成功: ['problem_solution_fit_pain_point_existence', 'problem_solution_fit_pain_intensity', 'problem_solution_fit_solution_effectiveness', 'problem_solution_fit_alternative_analysis']
+2025-08-05 21:39:22.783 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:117 - 为假设 problem_solution_fit_pain_point_existence 设计验证计划
+2025-08-05 21:39:22.785 | INFO     | com.startup.agents.managers.ValidationEngine:design_validation_plan:134 - 为假设 problem_solution_fit_pain_point_existence 生成了 2 个验证步骤
+2025-08-05 21:39:22.785 | INFO     | __main__:test_component_integration:163 - 设计验证计划: 2 个步骤
+2025-08-05 21:39:22.785 | ERROR    | com.startup.agents.managers.LearningAccumulator:add_learning:105 - 添加学习记录失败: 'str' object has no attribute 'value'
+2025-08-05 21:39:22.785 | INFO     | __main__:test_component_integration:173 - 添加学习记录成功: 
+2025-08-05 21:39:22.785 | INFO     | __main__:test_component_integration:175 - 组件集成测试完成
+2025-08-05 21:39:22.785 | INFO     | __main__:run_all_tests:199 - 测试 组件集成 通过
+2025-08-05 21:39:22.786 | INFO     | __main__:run_all_tests:205 - ==================================================
+2025-08-05 21:39:22.786 | INFO     | __main__:run_all_tests:206 - 测试结果摘要:
+2025-08-05 21:39:22.786 | INFO     | __main__:run_all_tests:209 - 智能体基础功能: ✅ 通过
+2025-08-05 21:39:22.787 | INFO     | __main__:run_all_tests:209 - 状态机转换: ✅ 通过
+2025-08-05 21:39:22.787 | INFO     | __main__:run_all_tests:209 - 组件集成: ✅ 通过
+2025-08-05 21:39:22.787 | INFO     | __main__:run_all_tests:214 - 总体结果: 3/3 测试通过
+2025-08-05 21:39:22.788 | INFO     | __main__:run_all_tests:215 - ==================================================

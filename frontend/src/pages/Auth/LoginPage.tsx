@@ -146,7 +146,7 @@ const LoginPage: React.FC = () => {
                     autoComplete="email"
                     required
                     value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForgotEmail(e.target.value)}
                     className="input"
                     placeholder="请输入您的注册邮箱"
                   />
@@ -192,7 +192,7 @@ const LoginPage: React.FC = () => {
                     autoComplete="username"
                     required
                     value={emailOrUsername}
-                    onChange={(e) => setEmailOrUsername(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmailOrUsername(e.target.value)}
                     className="input"
                     placeholder="请输入邮箱地址或用户名"
                   />
@@ -211,7 +211,7 @@ const LoginPage: React.FC = () => {
                     autoComplete="current-password"
                     required
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                     className="input"
                     placeholder="请输入密码"
                   />

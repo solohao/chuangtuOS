@@ -32,9 +32,10 @@ function App() {
                      location.pathname.startsWith('/auth/');
   
   // 需要全屏显示的页面（不显示Footer）
-  const isFullScreenPage = location.pathname === '/agent';
+  const isFullScreenPage = location.pathname.startsWith('/agent/workspace');
   
-  const shouldShowLayout = !isHomePage && !isAuthPage;
+  // 临时隐藏Header - 将shouldShowLayout设为false来隐藏标题栏
+  const shouldShowLayout = false; // !isHomePage && !isAuthPage;
   const shouldShowFooter = shouldShowLayout && !isFullScreenPage;
   
   return (

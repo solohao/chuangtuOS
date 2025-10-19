@@ -32,7 +32,7 @@ class SWOTAnalysisAgent(LangGraphAgent):
     
     # ==================== LangGraph接口实现 ====================
     
-    def extract_parameters_from_state(self, state: ConversationState) -> Dict[str, Any]:
+    async def extract_parameters_from_state(self, state: ConversationState) -> Dict[str, Any]:
         """从对话状态中提取参数"""
         from .workflow.ConversationState import build_context_for_agent, get_relevant_context_for_agent
         

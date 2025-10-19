@@ -439,7 +439,7 @@ export class CollaborationDatabaseService {
         .not('max_collaboration_distance', 'is', null);
 
       const avgCollaborationDistance = distanceData?.length 
-        ? distanceData.reduce((sum, p) => sum + (p.max_collaboration_distance || 0), 0) / distanceData.length
+        ? distanceData.reduce((sum: number, p: any) => sum + (p.max_collaboration_distance || 0), 0) / distanceData.length
         : 0;
 
       return {

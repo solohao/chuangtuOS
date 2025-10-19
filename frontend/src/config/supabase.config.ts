@@ -14,7 +14,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     // 开发环境配置
     ...(import.meta.env.DEV && {
-      redirectTo: 'http://localhost:3000/auth/callback',
+      redirectTo: import.meta.env.VITE_AUTH_CALLBACK_URL || 'http://localhost:3000/auth/callback',
       flowType: 'pkce'
     })
   }

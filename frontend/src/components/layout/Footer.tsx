@@ -11,7 +11,7 @@ const Footer = () => {
             <h3 className="text-white text-lg font-semibold mb-4">创业星球</h3>
             <p className="mb-4">连接创业者与资源的平台，帮助创业者找到所需资源，促进创新生态发展。</p>
           </div>
-          
+
           <div>
             <h3 className="text-white text-lg font-semibold mb-4">快速链接</h3>
             <ul className="space-y-2">
@@ -21,7 +21,7 @@ const Footer = () => {
               <li><Link to="/projects" className="hover:text-white">项目</Link></li>
             </ul>
           </div>
-          
+
           <div>
             <h3 className="text-white text-lg font-semibold mb-4">联系我们</h3>
             <p className="mb-2">邮箱: contact@startup-planet.com</p>
@@ -42,7 +42,7 @@ const Footer = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="border-t border-gray-700 mt-8 pt-6 text-sm text-center">
           <p>&copy; {currentYear} 创业星球. 保留所有权利.</p>
         </div>

@@ -45,8 +45,8 @@ const FeaturesTab: React.FC = () => {
     'completed': '已完成'
   } as const;
 
-  const filteredFeatures = features.filter(feature => 
-    filter === 'all' || feature.status === statusMap[filter]
+  const filteredFeatures = features.filter((feature: any) => 
+    filter === 'all' || feature.status === statusMap[filter as keyof typeof statusMap]
   );
 
   // const handleCreateFeature = (data: any) => {
@@ -98,7 +98,7 @@ const FeaturesTab: React.FC = () => {
 
       {/* 功能需求列表 */}
       <div className="space-y-4">
-        {filteredFeatures.map(feature => (
+        {filteredFeatures.map((feature: any) => (
           <FeatureRequestCard
             key={feature.id}
             {...feature}

@@ -6,6 +6,7 @@
 """
 
 import asyncio
+import time
 from typing import Dict, Any, AsyncGenerator
 from loguru import logger
 
@@ -15,6 +16,8 @@ from ...SWOTAnalysisAgent import SWOTAnalysisAgent
 from ...BusinessCanvasAgent import BusinessCanvasAgent
 from ...PolicyMatchingAgent import PolicyMatchingAgent
 from ...IncubatorAgent import IncubatorAgent
+from ...agents_v2.GuidanceAgentV2 import GuidanceAgentV2
+from ...ScoringAgent import ScoringAgent
 
 
 class AgentNodes:
@@ -24,6 +27,10 @@ class AgentNodes:
         # 初始化重构后的智能体实例（原生支持LangGraph）
         self.requirement_agent = RequirementAnalysisAgent()
         self.swot_agent = SWOTAnalysisAgent()
+        
+        # 双智能体协作智能体
+        self.entrepreneurship_guidance_agent = GuidanceAgentV2()
+        self.scoring_agent = ScoringAgent()
         
         # 暂时保留原始智能体实例（待后续重构）
         self.canvas_agent = BusinessCanvasAgent()
@@ -216,3 +223,43 @@ class AgentNodes:
                         idea_parts.append(f"主要功能: {', '.join(func_reqs[:3])}")
         
         return " ".join(idea_parts)
+    
+    # ==================== 双智能体协作节点 ====================
+    
+    async def entrepreneurship_guidance_node(self, state: ConversationState) -> ConversationState:
+        """创业引导智能体节点"""
+        logger.info(f"[{state['request_id']}] 执行创业引导智能体节点")
+        
+        # 启用协作模式
+        from ..ConversationState import enable_collaboration_mode
+        state = enable_collaboration_mode(state, "guidance_focused")
+        
+        # V2智能体适配：执行对话流
+        user_input = state.get("user_query", "") or state.get("query", "")
+        session_id = state.get("session_id", f"workflow_{int(time.time())}")
+        
+        result_content = ""
+        async for event in self.entrepreneurship_guidance_agent.chat_stream(user_input, session_id):
+            if event.get("type") == "stream_complete":
+                result_content = event.get("final_content", "")
+                break
+        
+        # 更新状态
+        state["agent_results"] = state.get("agent_results", {})
+        state["agent_results"]["entrepreneurship_guidance_agent"] = {
+            "success": bool(result_content),
+            "result": {"content": result_content, "analysis": result_content}
+        }
+        
+        return state
+    
+    async def scoring_analysis_node(self, state: ConversationState) -> ConversationState:
+        """评分智能体节点"""
+        logger.info(f"[{state['request_id']}] 执行评分智能体节点")
+        
+        # 启用协作模式
+        from ..ConversationState import enable_collaboration_mode
+        state = enable_collaboration_mode(state, "scoring_focused")
+        
+        # 直接使用原生LangGraph智能体
+        return await self.scoring_agent.execute_node(state)
